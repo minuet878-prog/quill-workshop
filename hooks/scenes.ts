@@ -118,6 +118,9 @@ const STATIONS: Record<SceneName, readonly [string, string]> = {
   ]
 }
 
+// The conversation covers the middle of the window, so the owl sits under the lower shelf.
+const OWL_PERCH = '<g transform="translate(72 125)">'
+
 const compose = (
   name: SceneName,
   mood: MoodName,
@@ -128,7 +131,7 @@ const compose = (
   const wiz =
     mood === 'error'
       ? WIZARD_OOPS
-      : activeWork || name !== 'idle'
+      : activeWork || emote === 'quill' || name !== 'idle'
         ? WIZARD_CAST[name]
         : WIZARD_CALM
   const cat =
@@ -143,7 +146,7 @@ const compose = (
       : emote === 'owl' || activeWork || name === 'party'
         ? OWL_ACTIVE
         : OWL_CALM
-  const boost = mood === 'overdrive' ? OVERDRIVE : mood === 'working' ? BOOSTS[name] : ''
+  const boost = mood === 'overdrive' ? OVERDRIVE : mood === 'working' || emote === 'quill' ? BOOSTS[name] : ''
   const open = mood === 'overdrive' ? '<g class="ov">' : mood === 'working' ? '<g class="wk">' : ''
   const close = open ? '</g>' : ''
   const moon = bloodMoon ? BLOOD_MOON : ''
@@ -159,7 +162,9 @@ const compose = (
     cat +
     DUST_LEFT[name] +
     RIGHT_OPEN +
+    OWL_PERCH +
     owl +
+    '</g>' +
     STATIONS[name][0] +
     boost +
     wiz +

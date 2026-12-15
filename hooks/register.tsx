@@ -16,11 +16,13 @@ import {
   OWL_WIZARD_QUIPS,
   parseSceneArg,
   pickQuip,
+  QUILL_QUIPS,
   SCENE_LABEL,
   SPELLS,
   spellOf,
   toolActivity,
 } from './spells'
+import { spotAt } from './spots'
 
 const scene = atom({ plugin: 'quill-workshop', key: 'scene' } as const, 'idle' as SceneName)
 const mood = atom({ plugin: 'quill-workshop', key: 'mood' } as const, 'calm' as MoodName)
@@ -96,6 +98,8 @@ const isLateNightHour = (): boolean => {
 }
 
 export const register: Register = on => {
+  let quillPokes = 0
+
   // What each surface has asked this mod to draw since it loaded, for `/workshop`.
   const asked = new Map<string, number>()
   const count = (what: string) => asked.set(what, (asked.get(what) ?? 0) + 1)
@@ -287,6 +291,24 @@ export const register: Register = on => {
       }
       throw err
     }
+  })
+
+  // Only clicks on the bare backdrop arrive here, and only while this mod's theme stands.
+  on('ui.pointer', async ($, e, next) => {
+    const spot = spotAt(e.x, e.y)
+
+    if (spot === 'cat') {
+      await petCatAction($)
+    } else if (spot === 'owl') {
+      await pokeOwlAction($)
+    } else if (spot === 'quill') {
+      const line = pickQuip(QUILL_QUIPS, quillPokes)
+      quillPokes += 1
+      await update($, emote, () => 'quill')
+      await update($, quip, () => line)
+    }
+
+    return next(e)
   })
 
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {

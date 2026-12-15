@@ -2,6 +2,8 @@ import { expect, test } from 'claude-code/testing'
 
 import { problems } from '../hooks/look'
 import { SCENES, sceneSvg } from '../hooks/scenes'
+import { spotAt } from '../hooks/spots'
+import { register } from '../hooks/register'
 
 const BACKDROP = {
   plugin: 'quill-workshop',
@@ -307,9 +309,75 @@ test('a new prompt starts the combo again', async ($, on) => {
 test('every scene leaves the desktop room to write it out again', () => {
   for (const scene of Object.keys(SCENES) as (keyof typeof SCENES)[]) {
     for (const mood of ['calm', 'working', 'overdrive', 'error'] as const) {
-      for (const emote of ['none', 'cat', 'cat_max', 'owl', 'owl_wizard'] as const) {
+      for (const emote of ['none', 'cat', 'cat_max', 'owl', 'owl_wizard', 'quill'] as const) {
         expect(sceneSvg(scene, mood, emote, true).length < 110_000).toBe(true)
       }
     }
   }
+})
+
+// Where a point of a side panel (160 by 300, 33% of the window, resting on its floor) is drawn.
+const onScreen = (side: 'left' | 'right', x: number, y: number, aspect: number) => {
+  const scale = Math.min((0.33 * aspect) / 160, 1 / 300)
+
+  return {
+    x: side === 'left' ? (x * scale) / aspect : 1 - ((160 - x) * scale) / aspect,
+    y: 1 - (300 - y) * scale,
+  }
+}
+
+test('a click finds each character in windows of many shapes', () => {
+  for (const aspect of [1.3, 1.45, 1.6, 1.78, 2, 2.2]) {
+    const at = (side: 'left' | 'right', x: number, y: number) => {
+      const point = onScreen(side, x, y, aspect)
+
+      return spotAt(point.x, point.y)
+    }
+
+    expect(at('left', 85, 152)).toBe('cat')
+    expect(at('right', 97, 172)).toBe('owl')
+    expect(at('right', 56, 225)).toBe('quill')
+    expect(at('right', 56, 270)).toBe('quill')
+  }
+  expect(spotAt(0.5, 0.5)).toBe(undefined)
+  expect(spotAt(0.1, 0.2)).toBe(undefined)
+})
+
+// The kit raises no `ui.pointer`, so this hands the hook a click, over a state kept in a Map.
+test('clicking a character on the backdrop gets its reaction', async () => {
+  const held = new Map<string, unknown>()
+  const state = {
+    get: async ({ key }: { key: string }) => ({ value: held.get(key), version: held.has(key) ? 1 : 0 }),
+    set: async ({ key }: { key: string }, value: unknown) => {
+      held.set(key, value)
+
+      return { isSet: true, version: 1 }
+    },
+  }
+  const hooks = new Map<string, (...args: unknown[]) => unknown>()
+  const on = (event: string, ...rest: unknown[]) => {
+    hooks.set(event, rest.at(-1) as (...args: unknown[]) => unknown)
+  }
+  register(on as unknown as Parameters<typeof register>[0], {})
+
+  const click = (x: number, y: number) => hooks.get('ui.pointer')?.({ state }, { x, y }, async () => ({}))
+
+  await click(0.5, 0.2)
+  expect(held.size).toBe(0)
+
+  await click(0.18, 0.52)
+  expect(held.get('emote')).toBe('cat')
+  expect(held.get('catPets')).toBe(1)
+
+  await click(0.87, 0.6)
+  expect(held.get('emote')).toBe('owl')
+  expect(held.get('owlPets')).toBe(1)
+
+  await click(0.78, 0.85)
+  expect(held.get('emote')).toBe('quill')
+  expect(String(held.get('quip'))).toMatch(/奎爾：/)
+})
+
+test('Quill raises his staff when he is clicked', () => {
+  expect(sceneSvg('idle', 'calm', 'quill') === SCENES.idle).toBe(false)
 })

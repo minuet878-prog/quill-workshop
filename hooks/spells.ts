@@ -66,6 +66,13 @@ export const OWL_WIZARD_QUIPS: readonly string[] = [
   '★ 戴著魔法帽的貓頭鷹莊嚴地點了點頭：「咕咕（譯：這個架構可以過關）。」',
 ]
 
+export const QUILL_QUIPS: readonly string[] = [
+  '奎爾：「別戳，我在施法。要戳就去戳那個還沒驗證的假設。」',
+  '奎爾：「法杖不是滑鼠，點我不會讓功能自己長出來。」',
+  '奎爾：「這個計畫我看過了，最短的那一段叫做『範圍』。」',
+  '奎爾：「想問我意見？先告訴我是誰在痛、多常痛。」',
+]
+
 export const FORTUNES: readonly string[] = [
   '🔮 大吉：今天改一行就過測試，連 linter 都對你微笑。',
   '🔮 大吉：靈感如泉湧，記得先把最危險的假設寫下來再動工。',
