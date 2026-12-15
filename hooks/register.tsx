@@ -239,6 +239,13 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // A combo counts the tool calls of one request, so the next prompt starts it again.
+  on('prompt.submit', async ($, e, next) => {
+    await update($, combo, () => 0).catch(() => {})
+
+    return next(e)
+  })
+
   // React to live tool execution: combos trigger Overdrive at >= 5, consecutive errors trigger double snark!
   on('tool.call', async ($, e, next) => {
     const label = toolActivity(e.tool)

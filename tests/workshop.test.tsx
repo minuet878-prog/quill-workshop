@@ -277,3 +277,39 @@ test('5 consecutive tool calls trigger Overdrive surge', async ($, on) => {
 
   await backdrop.unmount()
 })
+
+test('a new prompt starts the combo again', async ($, on) => {
+  let lastDuringTool: unknown
+  let readSvg: (() => Promise<unknown>) | undefined
+
+  on('prompt.submit', (_, e) => ({ text: e.text }))
+  on('tool.call', async () => {
+    lastDuringTool = await readSvg?.()
+
+    return { result: 'ok' }
+  })
+
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  readSvg = async () => (await backdrop.find({ type: 'Svg' }))?.props.source
+
+  for (let i = 0; i < 6; i++) {
+    await $.tool.call({ tool: 'Read', file_path: 'README.md' })
+  }
+  expect(lastDuringTool).toBe(sceneSvg('idle', 'overdrive'))
+
+  await $.prompt.submit({ text: 'next', wait: false, origin: { kind: 'composer' } })
+  await $.tool.call({ tool: 'Read', file_path: 'README.md' })
+  expect(lastDuringTool).toBe(sceneSvg('idle', 'working'))
+
+  await backdrop.unmount()
+})
+
+test('every scene leaves the desktop room to write it out again', () => {
+  for (const scene of Object.keys(SCENES) as (keyof typeof SCENES)[]) {
+    for (const mood of ['calm', 'working', 'overdrive', 'error'] as const) {
+      for (const emote of ['none', 'cat', 'cat_max', 'owl', 'owl_wizard'] as const) {
+        expect(sceneSvg(scene, mood, emote, true).length < 110_000).toBe(true)
+      }
+    }
+  }
+})
