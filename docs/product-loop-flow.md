@@ -43,7 +43,7 @@ flowchart TD
    - shape-idea 收尾時同意進入開發，Claude 會呼叫 `fall_asleep`。shape-idea 步驟三的 `grilling` 還在塑形，不會觸發。
 3. **交接**：Claude 把點子的摘要寫成簡報，開一個新的 session。簡報第一行是 `[dream-loop from=…]`，新 session 靠它認出自己是夢境。
 4. **位元世界**：開發在新 session 進行，畫面會自動切過去。游標在輸入框裡時 app 不允許切換，改按「進入夢境」。
-5. **醒來**：`/retro` 做完或按「醒來」，開發的 session 天亮，原本的工坊也在幾秒內醒來。
+5. **醒來**：`/retro` 做完或按「醒來」，開發的 session 天亮，原本的工坊也在幾秒內醒來。按「回工坊」就直接切回去（macOS；其他系統會改貼連結）。
 6. **回到工坊**：輸入框上方出現「回溯鏡：看成果」（review-outcome）與「吟遊詩：寫故事」（project-story），接上迴圈的後半段。
 
 ## 需要的環境

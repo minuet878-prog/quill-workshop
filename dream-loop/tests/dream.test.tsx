@@ -3,7 +3,7 @@ import { expect, mock, test } from 'claude-code/testing'
 
 import { problems } from '../hooks/look'
 import { CLOSE_MS, dreamSvg, OPEN_MS } from '../hooks/scenes'
-import { markFor, sleeperOf, startedIn } from '../hooks/script'
+import { markFor, sessionUrl, sleeperOf, startedIn } from '../hooks/script'
 
 const BAND = {
   plugin: 'dream-loop',
@@ -60,7 +60,7 @@ const stage = (on: On) => {
   })
   const shown: string[] = []
   // As the app does while the cursor is in the message box.
-  const app = { isRefusing: false, drop: undefined as string | undefined }
+  const app = { isRefusing: false, drop: undefined as string | undefined, platform: 'macos' as 'macos' | 'windows', exitCode: 0 }
   on('mcp.call', (_, e) => {
     shown.push(String(e.args.session_id))
     return { value: { content: [], isError: app.isRefusing } }
@@ -69,7 +69,14 @@ const stage = (on: On) => {
     result: 'Started session "夢" (session_id: local_dream, name: dream).',
     text: 'Started session "夢" (session_id: local_dream, name: dream).',
   }))
-  return { clock, kept, scenes, prompts, shown, app }
+  const opened: string[][] = []
+  on('session.info', () => ({ value: { platform: app.platform } }) as never)
+  on('ui.log', () => ({ value: undefined }))
+  on('process.run', (_, e) => {
+    opened.push([...e.argv])
+    return { value: { exitCode: app.exitCode, stdout: '', stderr: '' } }
+  })
+  return { clock, kept, scenes, prompts, shown, opened, app }
 }
 
 test('the desktop paints every look', () => {
@@ -88,6 +95,13 @@ test('every scene fits, with the largest workshop behind it', () => {
 test('the mark survives a brief around it', () => {
   expect(sleeperOf(`前言\n${markFor('local_a-1')}\n內容`)).toBe('local_a-1')
   expect(sleeperOf('沒有記號')).toBe(undefined)
+})
+
+test('only a session id becomes a link', () => {
+  expect(sessionUrl('local_a-1')).toBe('claude://code/continue?session=local_a-1')
+  expect(sessionUrl('local_a&x=1')).toBe(undefined)
+  expect(sessionUrl('last')).toBe(undefined)
+  expect(sessionUrl('')).toBe(undefined)
 })
 
 test('a plain session is left alone', async ($, on) => {
@@ -139,8 +153,8 @@ test('the new session boots into the bit world, and a retro wakes it', async ($,
   expect(scenes.at(-1)).toBe('dawn')
 })
 
-test('at dawn a button asks for the way back', async ($, on) => {
-  const { clock, prompts, scenes, app } = stage(on)
+test('at dawn a button goes back to the workshop', async ($, on) => {
+  const { clock, prompts, scenes, opened, app } = stage(on)
   const toasts: string[] = []
   on('ui.toast', (_, e) => {
     toasts.push(e.text)
@@ -156,9 +170,20 @@ test('at dawn a button asks for the way back', async ($, on) => {
   expect(scenes.at(-1)).toBe('dawn')
 
   const band = await $.ui.mount(BAND)
+  const before = prompts.length
+  await band.press({ key: 'home' })
+  expect(opened).toEqual([['/usr/bin/open', 'claude://code/continue?session=local_workshop']])
+  expect(prompts.length).toBe(before)
+
+  // Where the app's link cannot be opened, Claude is asked for one to press.
+  app.exitCode = 1
   await band.press({ key: 'home' })
   expect(prompts.at(-1)).toMatch(/\[回到工坊\]\(#local_workshop\)/)
   expect(toasts.length).toBe(0)
+  app.platform = 'windows'
+  await band.press({ key: 'home' })
+  expect(opened.length).toBe(2)
+  expect(prompts.length).toBe(before + 2)
 
   app.drop = '測試拒絕'
   await band.press({ key: 'home' })

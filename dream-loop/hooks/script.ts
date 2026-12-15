@@ -47,7 +47,11 @@ export const retroNote = (workshop: string): string =>
     `這次回顧的最後一則回覆，結尾請單獨一行附上這個連結，讓使用者點回原本的工坊：[回到工坊](#${workshop})`,
   ].join('\n')
 
-/** Asks Claude for the way back, for the same reason. */
+/** The app's own link to one of its sessions. It only shows the session; nothing is sent there. */
+export const sessionUrl = (id: string): string | undefined =>
+  /^local_[A-Za-z0-9-]{1,64}$/.test(id) ? `claude://code/continue?session=${id}` : undefined
+
+/** Asks Claude for the way back, where the link above cannot be opened. */
 export const homePrompt = (workshop: string): string =>
   `夢醒了，我要回工坊。不要用任何工具，只回這一行連結：[回到工坊](#${workshop})`
 

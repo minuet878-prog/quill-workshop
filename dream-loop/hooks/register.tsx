@@ -16,6 +16,7 @@ import {
   markFor,
   retroNote,
   reviewPrompt,
+  sessionUrl,
   SHAPE_NOTE,
   startedIn,
   sleeperOf,
@@ -200,6 +201,24 @@ const followDream = async ($: EngineInterface): Promise<boolean> => {
   try {
     const { isError } = await $.mcp.call('ccd_window', 'open_session_in', { session_id: id, target: 'focus' })
     return !isError
+  } catch (error) {
+    $.ui.log(String(error))
+    return false
+  }
+}
+
+/** Opens a session by the app's own link, for the person's own press. macOS alone has `open`. */
+const openSession = async ($: EngineInterface, id: string): Promise<boolean> => {
+  const url = sessionUrl(id)
+  try {
+    if (url === undefined || (await $.session.info()).platform !== 'macos') {
+      return false
+    }
+    const { exitCode, stderr } = await $.process.run(['/usr/bin/open', url], { timeoutMs: 5000 })
+    if (exitCode !== 0) {
+      $.ui.log(stderr)
+    }
+    return exitCode === 0
   } catch (error) {
     $.ui.log(String(error))
     return false
@@ -536,9 +555,12 @@ export const register: Register = on => {
     }
 
     if (phase === 'dawn') {
-      // The app lets a session show only the ones it started, so the button asks for a link to press.
+      // The window tool shows only the sessions this one started, so the button opens the app's own link.
       const { id } = await read($, partnerAtom)
       const goHome = async () => {
+        if (await openSession($, id)) {
+          return
+        }
         const failed = await submit($, homePrompt(id), '按了「回工坊」')
         if (failed !== undefined) {
           $.ui.toast(`沒有送出，請從側邊欄回工坊：${failed}`)
