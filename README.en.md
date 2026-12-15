@@ -24,16 +24,28 @@ Violet stone · Amber candlelight · Black cat & owl familiars · Spell-reactive
 
 When paired with [product-loop-skills](https://github.com/minuet878-prog/product-loop-skills), the workshop automatically transforms with each active spell. It also works standalone: run `/workshop` to open it and switch scenes, and watch Quill react live as Claude uses tools.
 
-## From idea to development
+## Dream Loop (`dream-loop`): from idea to development
 
-With both plugins installed, the passages below play by themselves, with nothing to set up:
+This repo holds two mods: **quill-workshop** draws the workshop, and **[dream-loop](dream-loop/README.md)** plays the passages that stage the product loop as a dream. Installing quill-workshop installs dream-loop along with it.
+
+Used with product-loop, the passages play by themselves, with nothing to set up:
 
 1. Using a product-loop skill **opens the workshop**; ordinary conversations keep the app's own look.
 2. When the idea is ready to build, heavy eyelids **close**, and Claude hands a brief over to a new session.
 3. The new session is a black-and-white **bit world**, made for building.
 4. After `/retro`, or on pressing 醒來 (wake), **day breaks**. The workshop wakes too, ready to review the outcome or write up the story.
 
-Run `/dream preview` to watch the animation once. The full flow is described in [docs/product-loop-flow.md](docs/product-loop-flow.md) (Traditional Chinese).
+The `/dream` command controls it by hand:
+
+| Command | What it does |
+| :-- | :-- |
+| `/dream` | Show which part of the loop the session is in |
+| `/dream preview` | Play the animation once (about 28 seconds), without opening a session |
+| `/dream sleep` | Go straight to development |
+| `/dream wake` | End the dream |
+| `/dream workshop`, `/dream bit`, `/dream off` | Switch the look by hand |
+
+The animation shows only in the Claude desktop and mobile apps, and only the desktop app can open the new session by itself. The full flow is described in [docs/product-loop-flow.md](docs/product-loop-flow.md) (Traditional Chinese).
 
 ## Features
 

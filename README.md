@@ -22,16 +22,28 @@
 
 搭配 [product-loop-skills](https://github.com/minuet878-prog/product-loop-skills) 使用時，工坊會跟著正在施展的咒語自動切換，並在進入開發時播放過場；沒有安裝 `product-loop-skills` 也能單獨使用，輸入 `/workshop` 打開工坊並手動切換場景。
 
-## 從點子到開發的過場
+## 夢境迴圈（dream-loop）：從點子到開發的過場
 
-兩個外掛都裝好，就會自動套用，不需要設定：
+這個 repo 包含兩個 mod：**quill-workshop** 是工坊的畫面，**[dream-loop](dream-loop/README.md)** 負責過場，把 product-loop 的流程演成一場夢。安裝 quill-workshop 時，dream-loop 會自動一起安裝。
+
+和 product-loop 一起使用時，過場會自動套用，不需要設定：
 
 1. 使用 product-loop 的 skill 時，**工坊開門**；平常的對話維持 app 原本的樣子。
 2. 點子成形、進入開發時，眼皮慢慢**闔上**，Claude 把摘要交接到一個新的 session。
 3. 新 session 是黑白的**位元世界**，專心開發。
 4. `/retro` 做完或按「醒來」，**天亮了**，原本的工坊同時醒來，接著回顧成果或整理作品集。
 
-輸入 `/dream 預覽` 可以先看一次動畫。完整流程與整合方式見 [docs/product-loop-flow.md](docs/product-loop-flow.md)。
+也可以用 `/dream` 指令手動控制：
+
+| 指令 | 作用 |
+| :-- | :-- |
+| `/dream` | 顯示目前在哪一段 |
+| `/dream 預覽` | 播一輪動畫（約 28 秒），不開新的 session |
+| `/dream 入睡` | 直接進入開發 |
+| `/dream 醒來` | 結束夢境 |
+| `/dream 工坊`、`/dream 位元`、`/dream 關閉` | 手動切換畫面 |
+
+過場動畫只在 Claude 桌面與手機 app 顯示，自動開新 session 只有桌面 app 可用。完整流程與整合方式見 [docs/product-loop-flow.md](docs/product-loop-flow.md)。
 
 ## 工坊特色
 
