@@ -91,8 +91,8 @@ const drawFortuneAction = async ($: EngineInterface): Promise<string> => {
 }
 
 const isLateNightHour = (): boolean => {
-  const h = new Date().getHours()
-  return h >= 0 && h < 5
+  const hour = new Date().getHours()
+  return hour >= 0 && hour < 5
 }
 
 export const register: Register = on => {

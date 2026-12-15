@@ -7,7 +7,7 @@
 Violet stone · Amber candlelight · Black cat & owl familiars · Spell-reactive skies & live tool animations
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F6E56.svg)](LICENSE)
-[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-theme%20mod-7F77DD.svg)](#how-to-use)
+[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-theme%20mod-7F77DD.svg)](#installation--usage)
 [![Scenes](https://img.shields.io/badge/scenes-6-E8A33A.svg)](#spells-and-scenes)
 
 [繁體中文](README.md) · **English**
@@ -46,11 +46,31 @@ When paired with [product-loop-skills](https://github.com/minuet878-prog/product
   <img src="assets/spells.png" alt="All five spell scenes showing Quill raising his glowing staff beside each animated station" width="900">
 </p>
 
-## How to use
+## Installation & Usage
 
-In Claude Desktop, open **+** next to the input box → **Plugins**, then add and enable **Quill's Workshop**.
+This mod is distributed directly via its GitHub marketplace. Install it in one step using any of the options below:
 
-Use the `/workshop` slash command anytime:
+### In a Claude Code session
+
+```bash
+/plugin install quill-workshop --marketplace minuet878-prog/quill-workshop
+```
+
+Type `y` when prompted `Add marketplace?`, then choose your install scope (`user` applies it to every conversation).
+
+### Or directly from your shell
+
+```bash
+claude plugin install quill-workshop --marketplace minuet878-prog/quill-workshop
+```
+
+### In Claude Desktop
+
+Click **+** next to the input box → **Plugins** → **Add marketplace**, enter `minuet878-prog/quill-workshop`, and click **Add plugin**.
+
+---
+
+### `/workshop` commands & Easter eggs
 
 - `/workshop`: re-apply the theme and display drawing diagnostics, familiar intimacy, and workshop state.
 - `/workshop potion` (or `find`, `shape`, `review`, `story`, `idle`; Traditional Chinese names also work): switch scenes manually.

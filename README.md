@@ -7,7 +7,7 @@
 紫色石牆 · 琥珀燭光 · 黑貓與貓頭鷹小夥伴 · 隨咒語與施法狀態即時變化
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F6E56.svg)](LICENSE)
-[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-theme%20mod-7F77DD.svg)](#怎麼用)
+[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-theme%20mod-7F77DD.svg)](#安裝與使用)
 [![Scenes](https://img.shields.io/badge/scenes-6-E8A33A.svg)](#咒語與場景)
 
 **繁體中文** · [English](README.en.md)
@@ -47,11 +47,31 @@
   <img src="assets/spells.png" alt="五個咒語對應的像素風場景與奎爾舉杖施法動作" width="900">
 </p>
 
-## 怎麼用
+## 安裝與使用
 
-在 Claude 桌面版開啟輸入框旁的 **+** → **Plugins**，加入並啟用 **Quill's Workshop** 即可套用主題。
+本外掛透過 GitHub Marketplace 獨立發佈，可透過以下任一方式一鍵安裝：
 
-啟用後可以使用 `/workshop` 指令控制工坊：
+### 終端機（Claude Code 對話中）
+
+```bash
+/plugin install quill-workshop --marketplace minuet878-prog/quill-workshop
+```
+
+出現 `Add marketplace?` 時輸入 `y`，再選擇安裝範圍（`user` 代表所有對話都套用）。
+
+### 或直接在 Shell 執行
+
+```bash
+claude plugin install quill-workshop --marketplace minuet878-prog/quill-workshop
+```
+
+### Claude 桌面版
+
+按輸入框旁的 **+** → **Plugins** → **Add marketplace**，填入 `minuet878-prog/quill-workshop`，再按 **Add plugin** 即可套用主題。
+
+---
+
+### `/workshop` 指令與彩蛋
 
 - `/workshop`：重新套用主題，並顯示目前繪製狀態、親密度與工坊資訊。
 - `/workshop 魔藥`（或 `探痛`、`顯形`、`回溯`、`吟遊`、`收工`；亦支援英文 `potion`、`find`、`shape`、`review`、`story`、`idle`）：隨時手動切換場景。
