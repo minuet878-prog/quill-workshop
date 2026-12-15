@@ -28,8 +28,12 @@ export const { theme, problems } = makeColors({
   },
 })
 
-// A box with stepped corners, drawn on a grid of 2-point pixels.
-const pixelBox = (edge: `#${string}`, middle: `#${string}`): ThemeMessageRule => ({
+// A 16-bit RPG dialogue box with stepped corners, dark outer contour, and bright corner rivets.
+const pixelBox = (
+  edge: `#${string}`,
+  highlight: `#${string}`,
+  middle: `#${string}`,
+): ThemeMessageRule => ({
   color: '#f1eaff',
   backgroundColor: middle,
   fill: {
@@ -37,8 +41,10 @@ const pixelBox = (edge: `#${string}`, middle: `#${string}`): ThemeMessageRule =>
       viewBox: 24,
       slice: 8,
       paths: [
-        { d: 'M4 0H20V2H22V4H24V20H22V22H20V24H4V22H2V20H0V4H2V2H4Z', color: edge },
-        { d: 'M4 2H20V4H22V20H20V22H4V20H2V4H4Z', color: middle },
+        { d: 'M4 0H20V2H22V4H24V20H22V22H20V24H4V22H2V20H0V4H2V2H4Z', color: '#140b18' },
+        { d: 'M4 1H20V3H22V4H23V20H22V21H20V23H4V21H2V20H1V4H2V3H4Z', color: edge },
+        { d: 'M5 3H19V4H21V20H19V21H5V20H3V4H5Z', color: middle },
+        { d: 'M5 2H19V3H5ZM3 4H5V5H3ZM19 4H21V5H19Z', color: highlight },
       ],
     },
   },
@@ -54,7 +60,7 @@ const sound: ThemeSound = {
   },
   cues: {
     send: { layers: [{ wave: 'square', notes: ['E5', 'B5'], step: 0.06, release: 0.08, gain: 0.12 }] },
-    tool: { layers: [{ wave: 'triangle', notes: ['A4'], release: 0.06, gain: 0.1 }] },
+    tool: { layers: [{ wave: 'triangle', notes: ['A4', 'E5'], step: 0.05, release: 0.06, gain: 0.09 }] },
     done: {
       layers: [
         { wave: 'square', notes: ['C5', 'E5', 'G5', 'C6'], step: 0.08, release: 0.14, gain: 0.12 },
@@ -76,11 +82,11 @@ export const LOOK: ThemeSetArgs = {
   sound,
   style: {
     Heading: { color: '#ffd37a', fontFamily: ['mono'], fontWeight: 'bold' },
-    UserMessage: { ...pixelBox('#a8681a', '#3a2766'), paddingX: 14, paddingY: 10 },
-    AssistantMessage: { ...pixelBox('#5b3f8f', '#1d1531'), paddingX: 16, paddingY: 12 },
+    UserMessage: { ...pixelBox('#a8681a', '#e8a33a', '#35235c'), paddingX: 14, paddingY: 10 },
+    AssistantMessage: { ...pixelBox('#5b3f8f', '#8968cc', '#1d1531'), paddingX: 16, paddingY: 12 },
     ToolUse: {
-      color: '#e9b65f',
-      backgroundColor: '#1d1531',
+      color: '#ffd37a',
+      backgroundColor: '#241a3b',
       fontFamily: ['mono'],
       radius: 0,
       paddingX: 8,

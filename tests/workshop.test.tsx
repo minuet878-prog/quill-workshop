@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { problems } from '../hooks/look'
-import { SCENES } from '../hooks/scenes'
+import { SCENES, sceneSvg } from '../hooks/scenes'
 
 const BACKDROP = {
   plugin: 'quill-workshop',
@@ -95,4 +95,62 @@ test('/workshop says why a theme is not drawn', async ($, on) => {
     presentation: { isFullscreen: false, columns: 80 },
   })
   expect(text).toMatch(/沒有畫出來，原因：no client/)
+})
+
+test('/workshop switches scenes manually and toggles the persistent bar', async $ => {
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+
+  const r1 = await $.command.run({
+    command: 'workshop',
+    args: '魔藥',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
+  expect(r1.text).toMatch(/魔藥工坊/)
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.potion)
+
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await band.press({ key: 'next' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.find)
+
+  await band.press({ key: 'close' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+
+  const rBar = await $.command.run({
+    command: 'workshop',
+    args: 'bar',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
+  expect(rBar.text).toMatch(/常駐列/)
+  expect(await band.find({ type: 'Text', text: /奎爾的工坊/ })).toBeDefined()
+
+  await band.unmount()
+  await backdrop.unmount()
+})
+
+test('tool.call animates the workshop while working and flags errors', async ($, on) => {
+  let seenDuringTool: unknown
+  let shouldError = false
+  let readSvg: (() => Promise<unknown>) | undefined
+
+  on('tool.call', async () => {
+    if (readSvg !== undefined) {
+      seenDuringTool = await readSvg()
+    }
+    return shouldError ? { result: 'boom', isError: true } : { result: 'ok' }
+  })
+
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  readSvg = async () => (await backdrop.find({ type: 'Svg' }))?.props.source
+
+  await $.tool.call({ tool: 'Read', file_path: 'README.md' })
+  expect(seenDuringTool).toBe(sceneSvg('idle', 'working'))
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+
+  shouldError = true
+  await $.tool.call({ tool: 'Bash', command: 'false' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'error'))
+
+  await backdrop.unmount()
 })
