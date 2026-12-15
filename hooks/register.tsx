@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeResult } from 'claude-code'
 
 import type { EmoteName, MoodName, SceneName, SkyOverride } from '../types'
+import { withBubble } from './bubble'
 import { BASE, LOOK, problems } from './look'
 import { ICONS, sceneSvg } from './scenes'
 import {
@@ -62,21 +63,32 @@ const applyLook = async ($: EngineInterface): Promise<{ set: ThemeResult; refuse
 const REACTION_MS = 2500
 const QUIP_MS = 7000
 let latestReaction = 0
+let latestLine = 0
+
+// What Quill says: in his bubble on the desktop, and in the band elsewhere.
+const say = async ($: EngineInterface, line: string): Promise<void> => {
+  latestLine += 1
+  const mine = latestLine
+  await update($, quip, () => line)
+
+  if (line !== '') {
+    $.clock.after(QUIP_MS, () => {
+      if (mine === latestLine) {
+        void update($, quip, () => '')
+      }
+    })
+  }
+}
 
 const react = async ($: EngineInterface, pose: EmoteName, line: string): Promise<void> => {
   latestReaction += 1
   const mine = latestReaction
   await update($, beat, n => n + 1)
   await update($, emote, () => pose)
-  await update($, quip, () => line)
+  await say($, line)
   $.clock.after(REACTION_MS, () => {
     if (mine === latestReaction) {
       void update($, emote, () => 'none')
-    }
-  })
-  $.clock.after(QUIP_MS, () => {
-    if (mine === latestReaction) {
-      void update($, quip, now => (now === line ? '' : now))
     }
   })
 }
@@ -117,7 +129,7 @@ const drawFortuneAction = async ($: EngineInterface): Promise<string> => {
   await update($, scene, () => 'find')
   await update($, mood, () => 'calm')
   await update($, emote, () => 'none')
-  await update($, quip, () => fortune)
+  await say($, fortune)
   return fortune
 }
 
@@ -146,6 +158,7 @@ export const register: Register = on => {
     })
     // A reload drops the timer that would have settled a reaction.
     await update($, emote, () => 'none')
+    await update($, quip, () => '')
     const { refused } = await applyLook($)
 
     if (refused !== undefined) {
@@ -155,7 +168,7 @@ export const register: Register = on => {
     // Late-night overtime Easter egg (00:00 - 04:59): switch window sky to Blood Moon!
     if ((await read($, sky)) === 'auto' && isLateNightHour()) {
       await update($, sky, () => 'bloodmoon')
-      await update($, quip, () => '🩸 血月升起了——凌晨還在寫程式？奎爾提醒你該去睡覺了。')
+      await say($, '🩸 血月升起了。凌晨還在寫程式？該去睡覺了。')
     }
 
     return next(e)
@@ -198,7 +211,7 @@ export const register: Register = on => {
         nextSky === 'bloodmoon'
           ? '🩸 窗外升起神秘的深夜血月，遠方高塔亮起了加班燈火。'
           : '🌙 窗外恢復平靜的紫金新月夜空。'
-      await update($, quip, () => msg)
+      await say($, msg)
       return { text: msg }
     }
 
@@ -221,7 +234,7 @@ export const register: Register = on => {
         await update($, emote, () => 'none')
         await update($, activity, () => '')
         const easterMsg = isEasterScene(target) ? EASTER_META[target].purpose : ''
-        await update($, quip, () => easterMsg)
+        await say($, easterMsg)
         return {
           text:
             target === 'idle'
@@ -290,7 +303,6 @@ export const register: Register = on => {
     await update($, mood, () => nextMood).catch(() => {})
     await update($, activity, () => label).catch(() => {})
     await update($, emote, () => 'none').catch(() => {})
-    await update($, quip, () => '').catch(() => {})
     try {
       const result = await next(e)
       const isErr =
@@ -304,7 +316,7 @@ export const register: Register = on => {
         await update($, combo, () => 0).catch(() => {})
         await update($, mood, () => 'error').catch(() => {})
         if (errs >= 2) {
-          await update($, quip, () => '💨 連續走火了！冷靜點，先看錯誤訊息，別再硬猜了。').catch(() => {})
+          await say($, '💨 連續走火了！冷靜點，先看錯誤訊息，別再硬猜了。').catch(() => {})
         }
       } else {
         await update($, errStreak, () => 0).catch(() => {})
@@ -318,7 +330,7 @@ export const register: Register = on => {
       await update($, combo, () => 0).catch(() => {})
       await update($, mood, () => 'error').catch(() => {})
       if (errs >= 2) {
-        await update($, quip, () => '💨 連續走火了！冷靜點，先看錯誤訊息，別再硬猜了。').catch(() => {})
+        await say($, '💨 連續走火了！冷靜點，先看錯誤訊息，別再硬猜了。').catch(() => {})
       }
       throw err
     }
@@ -354,14 +366,15 @@ export const register: Register = on => {
     const curEmote = await read($, emote)
     const bloodMoon = (await read($, sky)) === 'bloodmoon'
 
+    const line = await read($, quip)
     const isOdd = curEmote !== 'none' && (await read($, beat)) % 2 === 1
 
     const { Svg } = $.ui.resolve(e)
 
     return (
       <Svg
-        source={sceneSvg(curScene, curMood, curEmote, bloodMoon) + (isOdd ? '\n' : '')}
-        alt="夜裡的精細像素風魔法師工坊，奎爾、黑貓與貓頭鷹在法器旁運轉魔法"
+        source={withBubble(sceneSvg(curScene, curMood, curEmote, bloodMoon), line) + (isOdd ? '\n' : '')}
+        alt={line === '' ? '夜裡的精細像素風魔法師工坊，奎爾、黑貓與貓頭鷹在法器旁運轉魔法' : `奎爾說：${line}`}
         isInteractive
       />
     )
@@ -371,9 +384,11 @@ export const register: Register = on => {
     count(`咒語列（${e.surface}）`)
     const name = await read($, scene)
     const curMood = await read($, mood)
-    const curEmote = await read($, emote)
+    // On the desktop Quill speaks in his bubble, so a reaction leaves the band alone.
+    const isInScene = e.surface === 'desktop'
+    const curEmote = isInScene ? 'none' : await read($, emote)
     const curAct = await read($, activity)
-    const curQuip = await read($, quip)
+    const curQuip = isInScene ? '' : await read($, quip)
     const curCombo = await read($, combo)
     const pinned = await read($, barOpen)
 

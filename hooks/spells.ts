@@ -15,7 +15,7 @@ export const SPELLS: Record<SpellName, Spell> = {
 export const EASTER_META: Record<EasterScene, Spell> = {
   coffee: {
     title: '深夜特調',
-    purpose: '凌晨還在寫程式？這杯熱咖啡算奎爾請的',
+    purpose: '凌晨還在寫程式？這杯熱咖啡算我請的',
     working: '手沖特調中',
   },
   party: {
@@ -50,7 +50,7 @@ export const CAT_QUIPS: readonly string[] = [
 ]
 
 export const CAT_MAX_QUIPS: readonly string[] = [
-  '♥ 親密度爆表！黑貓整個融化冒愛心雨——奎爾：「喂，這間工坊的主角是我還是牠？」',
+  '♥ 親密度爆表！黑貓整個融化了。喂，這間工坊的主角是我還是牠？',
   '♥ 黑貓宣布正式收編你為專屬鏟屎學徒，工坊幸運值暫時＋99。',
 ]
 
@@ -67,10 +67,10 @@ export const OWL_WIZARD_QUIPS: readonly string[] = [
 ]
 
 export const QUILL_QUIPS: readonly string[] = [
-  '奎爾：「別戳，我在施法。要戳就去戳那個還沒驗證的假設。」',
-  '奎爾：「法杖不是滑鼠，點我不會讓功能自己長出來。」',
-  '奎爾：「這個計畫我看過了，最短的那一段叫做『範圍』。」',
-  '奎爾：「想問我意見？先告訴我是誰在痛、多常痛。」',
+  '別戳，我在施法。要戳就去戳那個還沒驗證的假設。',
+  '法杖不是滑鼠，點我不會讓功能自己長出來。',
+  '這個計畫我看過了，最短的那一段叫做「範圍」。',
+  '想問我意見？先告訴我是誰在痛、多常痛。',
 ]
 
 export const FORTUNES: readonly string[] = [
@@ -81,7 +81,7 @@ export const FORTUNES: readonly string[] = [
   '🔮 吉：遇到卡關時先去喝口水，回來第一眼就會看到那個 typo。',
   '🔮 吉：今天適合回頭看上線後的真實回饋，別只看虛榮指標。',
   '🔮 末吉：架構不用一步到位，先做會動、能驗證的最小版本。',
-  '🔮 小凶：切忌在週五傍晚重構核心模組，奎爾已經先幫你點蠟燭了。',
+  '🔮 小凶：切忌在週五傍晚重構核心模組，我已經先幫你點蠟燭了。',
   '🔮 小凶：同時開第四個 side project 會讓前三個全部變成化石。',
   '🔮 隱藏大吉：書架上的黑貓剛剛對你眨眼，今天 PR 一次就 merge！',
 ]

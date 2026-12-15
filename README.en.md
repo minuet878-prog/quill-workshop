@@ -74,7 +74,7 @@ Click **+** next to the input box → **Plugins** → **Add marketplace**, enter
 
 - `/workshop`: re-apply the theme and display drawing diagnostics, familiar intimacy, and workshop state.
 - `/workshop potion` (or `find`, `shape`, `review`, `story`, `idle`; Traditional Chinese names also work): switch scenes manually.
-- **Click the black cat, the owl or Quill** right in the scene (desktop, wherever the conversation or sidebar doesn't cover them) to get a reaction.
+- **Click the black cat, the owl or Quill** right in the scene (desktop, wherever the conversation or sidebar doesn't cover them) to get a reaction, with Quill's remarks in a pixel speech bubble above his hat.
 - `/workshop cat` (`摸貓`) and `/workshop owl` (`逗鳥`): pet the bookcase black cat or poke the barn owl—every **5th interaction** brings an Easter egg: blushing heart rain for the cat, a tiny purple wizard hat for the owl.
 - `/workshop fortune` (`占卜`): light up the crystal ball to draw a daily Quill developer fortune.
 - `/workshop bloodmoon` (`血月`): toggle the crimson Blood Moon sky (also triggers automatically when starting a session between 00:00 and 04:59 local time).
