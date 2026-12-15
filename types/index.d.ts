@@ -16,6 +16,7 @@ declare module 'claude-code' {
       quip: string
       catPets: number
       owlPets: number
+      beat: number
       combo: number
       errStreak: number
       fortuneIdx: number

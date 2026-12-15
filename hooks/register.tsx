@@ -32,6 +32,8 @@ const activity = atom({ plugin: 'quill-workshop', key: 'activity' } as const, ''
 const quip = atom({ plugin: 'quill-workshop', key: 'quip' } as const, '')
 const catPets = atom({ plugin: 'quill-workshop', key: 'catPets' } as const, 0)
 const owlPets = atom({ plugin: 'quill-workshop', key: 'owlPets' } as const, 0)
+// Counts reactions, so that the same one twice in a row is drawn anew and plays again.
+const beat = atom({ plugin: 'quill-workshop', key: 'beat' } as const, 0)
 const combo = atom({ plugin: 'quill-workshop', key: 'combo' } as const, 0)
 const errStreak = atom({ plugin: 'quill-workshop', key: 'errStreak' } as const, 0)
 const fortuneIdx = atom({ plugin: 'quill-workshop', key: 'fortuneIdx' } as const, 0)
@@ -56,27 +58,54 @@ const applyLook = async ($: EngineInterface): Promise<{ set: ThemeResult; refuse
   }
 }
 
-const petCatAction = async ($: EngineInterface): Promise<string> => {
-  const nextCount = (await read($, catPets)) + 1
-  await update($, catPets, () => nextCount)
-  const unlocked = nextCount >= INTIMACY_THRESHOLD
-  const line = unlocked
-    ? pickQuip(CAT_MAX_QUIPS, nextCount - INTIMACY_THRESHOLD)
-    : pickQuip(CAT_QUIPS, nextCount - 1)
-  await update($, emote, () => (unlocked ? 'cat_max' : 'cat'))
+// A reaction plays once and settles; its words stay long enough to read.
+const REACTION_MS = 2500
+const QUIP_MS = 7000
+let latestReaction = 0
+
+const react = async ($: EngineInterface, pose: EmoteName, line: string): Promise<void> => {
+  latestReaction += 1
+  const mine = latestReaction
+  await update($, beat, n => n + 1)
+  await update($, emote, () => pose)
   await update($, quip, () => line)
+  $.clock.after(REACTION_MS, () => {
+    if (mine === latestReaction) {
+      void update($, emote, () => 'none')
+    }
+  })
+  $.clock.after(QUIP_MS, () => {
+    if (mine === latestReaction) {
+      void update($, quip, now => (now === line ? '' : now))
+    }
+  })
+}
+
+// Every fifth visit brings the Easter egg, and the four between it the plain reaction.
+const visit = (
+  visits: number,
+  plain: readonly string[],
+  egg: readonly string[],
+): { isEgg: boolean; line: string } => {
+  const eggs = Math.floor(visits / INTIMACY_THRESHOLD)
+  const isEgg = visits % INTIMACY_THRESHOLD === 0
+
+  return { isEgg, line: isEgg ? pickQuip(egg, eggs - 1) : pickQuip(plain, visits - eggs - 1) }
+}
+
+const petCatAction = async ($: EngineInterface): Promise<string> => {
+  const visits = (await read($, catPets)) + 1
+  await update($, catPets, () => visits)
+  const { isEgg, line } = visit(visits, CAT_QUIPS, CAT_MAX_QUIPS)
+  await react($, isEgg ? 'cat_max' : 'cat', line)
   return line
 }
 
 const pokeOwlAction = async ($: EngineInterface): Promise<string> => {
-  const nextCount = (await read($, owlPets)) + 1
-  await update($, owlPets, () => nextCount)
-  const unlocked = nextCount >= INTIMACY_THRESHOLD
-  const line = unlocked
-    ? pickQuip(OWL_WIZARD_QUIPS, nextCount - INTIMACY_THRESHOLD)
-    : pickQuip(OWL_QUIPS, nextCount - 1)
-  await update($, emote, () => (unlocked ? 'owl_wizard' : 'owl'))
-  await update($, quip, () => line)
+  const visits = (await read($, owlPets)) + 1
+  await update($, owlPets, () => visits)
+  const { isEgg, line } = visit(visits, OWL_QUIPS, OWL_WIZARD_QUIPS)
+  await react($, isEgg ? 'owl_wizard' : 'owl', line)
   return line
 }
 
@@ -115,6 +144,8 @@ export const register: Register = on => {
       name: 'workshop',
       description: '控制奎爾的工坊（場景、摸貓、逗鳥、占卜、血月、coffee、party、bug、bar）',
     })
+    // A reload drops the timer that would have settled a reaction.
+    await update($, emote, () => 'none')
     const { refused } = await applyLook($)
 
     if (refused !== undefined) {
@@ -220,7 +251,7 @@ export const register: Register = on => {
         `音效與訊息樣式：${refused ?? '已接受'}`,
         `目前場景：${curScene}（${SCENE_LABEL[curScene]}）${curSky === 'bloodmoon' ? ' · 🩸血月' : ''}`,
         `工坊狀態：${MOOD_LABEL[curMood]}${curAct ? `・${curAct}` : ''}`,
-        `小夥伴親密度：黑貓 ${curCats}/${INTIMACY_THRESHOLD} · 貓頭鷹 ${curOwls}/${INTIMACY_THRESHOLD}`,
+        `小夥伴親密度：黑貓 ${curCats % INTIMACY_THRESHOLD}/${INTIMACY_THRESHOLD} · 貓頭鷹 ${curOwls % INTIMACY_THRESHOLD}/${INTIMACY_THRESHOLD}`,
         `App 要求繪製過：${draws || '沒有任何項目'}`,
         '快速操作：/workshop 魔藥 | 探痛 | 顯形 | 回溯 | 吟遊 | 摸貓 | 逗鳥 | 占卜 | 血月 | coffee | party | bug | 收工 | bar',
       ].join('\n'),
@@ -304,8 +335,7 @@ export const register: Register = on => {
     } else if (spot === 'quill') {
       const line = pickQuip(QUILL_QUIPS, quillPokes)
       quillPokes += 1
-      await update($, emote, () => 'quill')
-      await update($, quip, () => line)
+      await react($, 'quill', line)
     }
 
     return next(e)
@@ -324,11 +354,13 @@ export const register: Register = on => {
     const curEmote = await read($, emote)
     const bloodMoon = (await read($, sky)) === 'bloodmoon'
 
+    const isOdd = curEmote !== 'none' && (await read($, beat)) % 2 === 1
+
     const { Svg } = $.ui.resolve(e)
 
     return (
       <Svg
-        source={sceneSvg(curScene, curMood, curEmote, bloodMoon)}
+        source={sceneSvg(curScene, curMood, curEmote, bloodMoon) + (isOdd ? '\n' : '')}
         alt="夜裡的精細像素風魔法師工坊，奎爾、黑貓與貓頭鷹在法器旁運轉魔法"
         isInteractive
       />

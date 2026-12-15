@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 import { problems } from '../hooks/look'
 import { SCENES, sceneSvg } from '../hooks/scenes'
@@ -59,7 +59,7 @@ for (const [skill, name, title] of CASES) {
     await $.skill.prompt({ skill, text: 'body' })
 
     const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
-    expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES[name])
+    expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES[name])
     await backdrop.unmount()
 
     for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
@@ -75,14 +75,14 @@ test('another skill leaves the workshop idle, and closing returns to it', async 
   const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
 
   await $.skill.prompt({ skill: 'commit', text: 'body' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES.idle)
 
   await $.skill.prompt({ skill: 'idea-potion', text: 'body' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.potion)
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES.potion)
 
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
   await band.press({ key: 'close' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES.idle)
   await band.unmount()
   await backdrop.unmount()
 })
@@ -109,14 +109,14 @@ test('/workshop switches scenes manually and toggles the persistent bar', async 
     presentation: { isFullscreen: false, columns: 80 },
   })
   expect(r1.text).toMatch(/魔藥工坊/)
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.potion)
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES.potion)
 
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
   await band.press({ key: 'next' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.find)
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES.find)
 
   await band.press({ key: 'close' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES.idle)
 
   const rBar = await $.command.run({
     command: 'workshop',
@@ -144,15 +144,15 @@ test('tool.call animates the workshop while working and flags errors', async ($,
   })
 
   const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
-  readSvg = async () => (await backdrop.find({ type: 'Svg' }))?.props.source
+  readSvg = async () => String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()
 
   await $.tool.call({ tool: 'Read', file_path: 'README.md' })
   expect(seenDuringTool).toBe(sceneSvg('idle', 'working'))
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES.idle)
 
   shouldError = true
   await $.tool.call({ tool: 'Bash', command: 'false' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'error'))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('idle', 'error'))
 
   await backdrop.unmount()
 })
@@ -167,18 +167,18 @@ test('petting the black cat and poking the owl trigger animated emotes and quips
     presentation: { isFullscreen: false, columns: 80 },
   })
   expect(rCat.text).toMatch(/黑貓/)
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'cat'))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('idle', 'calm', 'cat'))
 
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
   await band.press({ key: 'poke-owl' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'owl'))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('idle', 'calm', 'owl'))
   expect(await band.find({ type: 'Text', text: /貓頭鷹|牠繞工坊/ })).toBeDefined()
 
   await band.press({ key: 'pet-cat' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'cat'))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('idle', 'calm', 'cat'))
 
   await band.press({ key: 'close' })
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES.idle)
 
   await band.unmount()
   await backdrop.unmount()
@@ -195,7 +195,7 @@ test('intimacy unlocks cat heart rain and wizard-hat owl at 5 interactions', asy
       presentation: { isFullscreen: false, columns: 80 },
     })
   }
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'cat'))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('idle', 'calm', 'cat'))
 
   const r5 = await $.command.run({
     command: 'workshop',
@@ -204,7 +204,7 @@ test('intimacy unlocks cat heart rain and wizard-hat owl at 5 interactions', asy
     presentation: { isFullscreen: false, columns: 80 },
   })
   expect(r5.text).toMatch(/親密度爆表/)
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'cat_max'))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('idle', 'calm', 'cat_max'))
 
   for (let i = 0; i < 5; i++) {
     await $.command.run({
@@ -214,7 +214,7 @@ test('intimacy unlocks cat heart rain and wizard-hat owl at 5 interactions', asy
       presentation: { isFullscreen: false, columns: 80 },
     })
   }
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'owl_wizard'))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('idle', 'calm', 'owl_wizard'))
 
   await backdrop.unmount()
 })
@@ -234,7 +234,7 @@ test('easter egg scenes, blood moon toggle, and developer fortune work', async $
       presentation: { isFullscreen: false, columns: 80 },
     })
     expect(res.text).toMatch(/彩蛋/)
-    expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES[key])
+    expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(SCENES[key])
   }
 
   const bmOn = await $.command.run({
@@ -244,7 +244,7 @@ test('easter egg scenes, blood moon toggle, and developer fortune work', async $
     presentation: { isFullscreen: false, columns: 80 },
   })
   expect(bmOn.text).toMatch(/血月/)
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('bug', 'calm', 'none', true))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('bug', 'calm', 'none', true))
 
   const fort = await $.command.run({
     command: 'workshop',
@@ -253,7 +253,7 @@ test('easter egg scenes, blood moon toggle, and developer fortune work', async $
     presentation: { isFullscreen: false, columns: 80 },
   })
   expect(fort.text).toMatch(/🔮/)
-  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('find', 'calm', 'none', true))
+  expect(String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()).toBe(sceneSvg('find', 'calm', 'none', true))
 
   await backdrop.unmount()
 })
@@ -270,7 +270,7 @@ test('5 consecutive tool calls trigger Overdrive surge', async ($, on) => {
   })
 
   const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
-  readSvg = async () => (await backdrop.find({ type: 'Svg' }))?.props.source
+  readSvg = async () => String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()
 
   for (let i = 0; i < 5; i++) {
     await $.tool.call({ tool: 'Read', file_path: 'README.md' })
@@ -292,7 +292,7 @@ test('a new prompt starts the combo again', async ($, on) => {
   })
 
   const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
-  readSvg = async () => (await backdrop.find({ type: 'Svg' }))?.props.source
+  readSvg = async () => String((await backdrop.find({ type: 'Svg' }))?.props.source).trim()
 
   for (let i = 0; i < 6; i++) {
     await $.tool.call({ tool: 'Read', file_path: 'README.md' })
@@ -335,7 +335,7 @@ test('a click finds each character in windows of many shapes', () => {
     }
 
     expect(at('left', 85, 152)).toBe('cat')
-    expect(at('right', 97, 172)).toBe('owl')
+    expect(at('right', 99, 92)).toBe('owl')
     expect(at('right', 56, 225)).toBe('quill')
     expect(at('right', 56, 270)).toBe('quill')
   }
@@ -354,13 +354,14 @@ test('clicking a character on the backdrop gets its reaction', async () => {
       return { isSet: true, version: 1 }
     },
   }
+  const clock = { after: () => ({ cancel: () => {} }) }
   const hooks = new Map<string, (...args: unknown[]) => unknown>()
   const on = (event: string, ...rest: unknown[]) => {
     hooks.set(event, rest.at(-1) as (...args: unknown[]) => unknown)
   }
   register(on as unknown as Parameters<typeof register>[0], {})
 
-  const click = (x: number, y: number) => hooks.get('ui.pointer')?.({ state }, { x, y }, async () => ({}))
+  const click = (x: number, y: number) => hooks.get('ui.pointer')?.({ state, clock }, { x, y }, async () => ({}))
 
   await click(0.5, 0.2)
   expect(held.size).toBe(0)
@@ -369,7 +370,7 @@ test('clicking a character on the backdrop gets its reaction', async () => {
   expect(held.get('emote')).toBe('cat')
   expect(held.get('catPets')).toBe(1)
 
-  await click(0.87, 0.6)
+  await click(0.87, 0.33)
   expect(held.get('emote')).toBe('owl')
   expect(held.get('owlPets')).toBe(1)
 
@@ -380,4 +381,33 @@ test('clicking a character on the backdrop gets its reaction', async () => {
 
 test('Quill raises his staff when he is clicked', () => {
   expect(sceneSvg('idle', 'calm', 'quill') === SCENES.idle).toBe(false)
+})
+
+test('a reaction settles by itself, and only each fifth one is the Easter egg', async ($, on) => {
+  const clock = mock.clock(on)
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  const source = async () => String((await backdrop.find({ type: 'Svg' }))?.props.source)
+  const pet = () =>
+    $.command.run({
+      command: 'workshop',
+      args: 'cat',
+      origin: { kind: 'composer' },
+      presentation: { isFullscreen: false, columns: 80 },
+    })
+  const poses: string[] = []
+  let before = ''
+
+  for (let i = 1; i <= 10; i++) {
+    await pet()
+    const now = await source()
+    expect(now === before).toBe(false)
+    before = now
+    poses.push(now.trim() === sceneSvg('idle', 'calm', 'cat_max') ? 'egg' : 'cat')
+  }
+  expect(poses.join()).toBe('cat,cat,cat,cat,egg,cat,cat,cat,cat,egg')
+
+  await clock.advance(2600)
+  expect((await source()).trim()).toBe(SCENES.idle)
+
+  await backdrop.unmount()
 })

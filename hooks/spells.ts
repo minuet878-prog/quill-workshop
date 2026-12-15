@@ -62,7 +62,7 @@ export const OWL_QUIPS: readonly string[] = [
 ]
 
 export const OWL_WIZARD_QUIPS: readonly string[] = [
-  '★ 親密度解鎖！貓頭鷹戴上了迷你魔法帽，正式升格為「大魔導信使」並送來金色密函！',
+  '★ 親密度集滿！貓頭鷹戴上了迷你魔法帽，臨時升格為「大魔導信使」並送來金色密函！',
   '★ 戴著魔法帽的貓頭鷹莊嚴地點了點頭：「咕咕（譯：這個架構可以過關）。」',
 ]
 

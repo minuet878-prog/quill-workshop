@@ -75,7 +75,7 @@ claude plugin install quill-workshop --marketplace minuet878-prog/quill-workshop
 
 - `/workshop`：重新套用主題，並顯示目前繪製狀態、親密度與工坊資訊。
 - `/workshop 魔藥`（或 `探痛`、`顯形`、`回溯`、`吟遊`、`收工`；亦支援英文 `potion`、`find`、`shape`、`review`、`story`、`idle`）：隨時手動切換場景。
-- `/workshop 摸貓`（`cat`）與 `/workshop 逗鳥`（`owl`）：摸摸書架黑貓或逗逗貓頭鷹；各自互動 **5 次**解鎖隱藏親密度彩蛋（黑貓臉紅愛心雨／貓頭鷹戴上迷你魔法帽）。
+- `/workshop 摸貓`（`cat`）與 `/workshop 逗鳥`（`owl`）：摸摸書架黑貓或逗逗貓頭鷹；各自每互動滿 **5 次**觸發一次隱藏彩蛋，之後重新計數（黑貓臉紅愛心雨／貓頭鷹戴上迷你魔法帽）。
 - `/workshop 占卜`（`fortune`）：點亮水晶球，抽一張今日奎爾開發運勢籤。
 - `/workshop 血月`（`bloodmoon`）：切換窗外深夜血月（凌晨 00:00–04:59 啟動也會自動觸發）。
 - 秘密彩蛋場景：`/workshop coffee`（深夜特調咖啡杯）、`/workshop party`（霓虹魔藥派對）、`/workshop bug`（玻璃罐除蟲標本）。

@@ -7,7 +7,7 @@ type Zone = { spot: Spot; x: readonly [number, number]; y: readonly [number, num
 // times as wide as they are tall. tests/workshop.test.tsx holds where each one is drawn.
 const ZONES: readonly Zone[] = [
   { spot: 'cat', x: [0.1, 0.25], y: [0.42, 0.64] },
-  { spot: 'owl', x: [0.81, 0.96], y: [0.48, 0.72] },
+  { spot: 'owl', x: [0.81, 0.96], y: [0.25, 0.48] },
   { spot: 'quill', x: [0.68, 0.89], y: [0.72, 1] },
 ]
 
