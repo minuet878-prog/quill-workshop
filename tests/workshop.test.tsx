@@ -181,3 +181,99 @@ test('petting the black cat and poking the owl trigger animated emotes and quips
   await band.unmount()
   await backdrop.unmount()
 })
+
+test('intimacy unlocks cat heart rain and wizard-hat owl at 5 interactions', async $ => {
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+
+  for (let i = 0; i < 4; i++) {
+    await $.command.run({
+      command: 'workshop',
+      args: 'cat',
+      origin: { kind: 'composer' },
+      presentation: { isFullscreen: false, columns: 80 },
+    })
+  }
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'cat'))
+
+  const r5 = await $.command.run({
+    command: 'workshop',
+    args: 'cat',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
+  expect(r5.text).toMatch(/親密度爆表/)
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'cat_max'))
+
+  for (let i = 0; i < 5; i++) {
+    await $.command.run({
+      command: 'workshop',
+      args: 'owl',
+      origin: { kind: 'composer' },
+      presentation: { isFullscreen: false, columns: 80 },
+    })
+  }
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'owl_wizard'))
+
+  await backdrop.unmount()
+})
+
+test('easter egg scenes, blood moon toggle, and developer fortune work', async $ => {
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+
+  for (const [arg, key] of [
+    ['coffee', 'coffee'],
+    ['party', 'party'],
+    ['bug', 'bug'],
+  ] as const) {
+    const res = await $.command.run({
+      command: 'workshop',
+      args: arg,
+      origin: { kind: 'composer' },
+      presentation: { isFullscreen: false, columns: 80 },
+    })
+    expect(res.text).toMatch(/彩蛋/)
+    expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES[key])
+  }
+
+  const bmOn = await $.command.run({
+    command: 'workshop',
+    args: '血月',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
+  expect(bmOn.text).toMatch(/血月/)
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('bug', 'calm', 'none', true))
+
+  const fort = await $.command.run({
+    command: 'workshop',
+    args: '占卜',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
+  expect(fort.text).toMatch(/🔮/)
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('find', 'calm', 'none', true))
+
+  await backdrop.unmount()
+})
+
+test('5 consecutive tool calls trigger Overdrive surge', async ($, on) => {
+  let lastDuringTool: unknown
+  let readSvg: (() => Promise<unknown>) | undefined
+
+  on('tool.call', async () => {
+    if (readSvg !== undefined) {
+      lastDuringTool = await readSvg()
+    }
+    return { result: 'ok' }
+  })
+
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+  readSvg = async () => (await backdrop.find({ type: 'Svg' }))?.props.source
+
+  for (let i = 0; i < 5; i++) {
+    await $.tool.call({ tool: 'Read', file_path: 'README.md' })
+  }
+  expect(lastDuringTool).toBe(sceneSvg('idle', 'overdrive'))
+
+  await backdrop.unmount()
+})

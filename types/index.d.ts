@@ -1,7 +1,9 @@
 export type SpellName = 'potion' | 'find' | 'shape' | 'review' | 'story'
-export type SceneName = 'idle' | SpellName
-export type MoodName = 'calm' | 'working' | 'error'
-export type EmoteName = 'none' | 'cat' | 'owl'
+export type EasterScene = 'coffee' | 'party' | 'bug'
+export type SceneName = 'idle' | SpellName | EasterScene
+export type MoodName = 'calm' | 'working' | 'overdrive' | 'error'
+export type EmoteName = 'none' | 'cat' | 'cat_max' | 'owl' | 'owl_wizard'
+export type SkyOverride = 'auto' | 'bloodmoon' | 'normal'
 
 declare module 'claude-code' {
   interface PluginState {
@@ -9,9 +11,14 @@ declare module 'claude-code' {
       scene: SceneName
       mood: MoodName
       emote: EmoteName
+      sky: SkyOverride
       activity: string
       quip: string
-      petCount: number
+      catPets: number
+      owlPets: number
+      combo: number
+      errStreak: number
+      fortuneIdx: number
       barOpen: boolean
     }
   }

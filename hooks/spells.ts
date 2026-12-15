@@ -1,4 +1,4 @@
-import type { SceneName, SpellName } from '../types'
+import type { EasterScene, SceneName, SpellName } from '../types'
 
 export type Spell = { title: string; purpose: string; working: string }
 
@@ -12,6 +12,24 @@ export const SPELLS: Record<SpellName, Spell> = {
   story: { title: '吟遊詩', purpose: '把專案寫成作品集與面試故事', working: '譜寫中' },
 }
 
+export const EASTER_META: Record<EasterScene, Spell> = {
+  coffee: {
+    title: '深夜特調',
+    purpose: '凌晨還在寫程式？這杯熱咖啡算奎爾請的',
+    working: '手沖特調中',
+  },
+  party: {
+    title: '魔藥派對',
+    purpose: '全員開趴！今天准許你先別管待辦清單',
+    working: '狂歡施法中',
+  },
+  bug: {
+    title: '工坊除蟲',
+    purpose: '那不是 feature，玻璃罐裡真的抓到一隻發光小蟲',
+    working: '抓蟲鑑定中',
+  },
+}
+
 export const SCENE_LABEL: Record<SceneName, string> = {
   idle: '平常的工坊',
   potion: '魔藥工坊',
@@ -19,6 +37,9 @@ export const SCENE_LABEL: Record<SceneName, string> = {
   shape: '顯形術',
   review: '回溯鏡',
   story: '吟遊詩',
+  coffee: '深夜特調',
+  party: '魔藥派對',
+  bug: '工坊除蟲',
 }
 
 export const CAT_QUIPS: readonly string[] = [
@@ -28,11 +49,34 @@ export const CAT_QUIPS: readonly string[] = [
   '呼嚕聲＋1，工坊魔力穩定度稍微上升了一點。',
 ]
 
+export const CAT_MAX_QUIPS: readonly string[] = [
+  '♥ 親密度爆表！黑貓整個融化冒愛心雨——奎爾：「喂，這間工坊的主角是我還是牠？」',
+  '♥ 黑貓宣布正式收編你為專屬鏟屎學徒，工坊幸運值暫時＋99。',
+]
+
 export const OWL_QUIPS: readonly string[] = [
   '貓頭鷹拍著翅膀叼來一卷羊皮紙，看起來比目前的規格清楚多了。',
   '咕咕！貓頭鷹歪頭盯著你，像在問這週的痛點找好了沒。',
   '貓頭鷹抖了抖羽毛，掉出一張寫著「先驗證再寫程式」的紙條。',
   '牠繞工坊飛了一圈，回報說中間的對話區還很乾淨。',
+]
+
+export const OWL_WIZARD_QUIPS: readonly string[] = [
+  '★ 親密度解鎖！貓頭鷹戴上了迷你魔法帽，正式升格為「大魔導信使」並送來金色密函！',
+  '★ 戴著魔法帽的貓頭鷹莊嚴地點了點頭：「咕咕（譯：這個架構可以過關）。」',
+]
+
+export const FORTUNES: readonly string[] = [
+  '🔮 大吉：今天改一行就過測試，連 linter 都對你微笑。',
+  '🔮 大吉：靈感如泉湧，記得先把最危險的假設寫下來再動工。',
+  '🔮 中吉：先寫清楚範圍再寫程式，能幫你省下三個小時的返工。',
+  '🔮 中吉：刪掉一個多餘的功能，產品會瞬間順眼兩倍。',
+  '🔮 吉：遇到卡關時先去喝口水，回來第一眼就會看到那個 typo。',
+  '🔮 吉：今天適合回頭看上線後的真實回饋，別只看虛榮指標。',
+  '🔮 末吉：架構不用一步到位，先做會動、能驗證的最小版本。',
+  '🔮 小凶：切忌在週五傍晚重構核心模組，奎爾已經先幫你點蠟燭了。',
+  '🔮 小凶：同時開第四個 side project 會讓前三個全部變成化石。',
+  '🔮 隱藏大吉：書架上的黑貓剛剛對你眨眼，今天 PR 一次就 merge！',
 ]
 
 export const pickQuip = (list: readonly string[], count: number): string =>
@@ -73,7 +117,26 @@ const ALIASES = new Map<string, SceneName>([
   ['project-story', 'story'],
   ['吟遊', 'story'],
   ['吟遊詩', 'story'],
+  ['coffee', 'coffee'],
+  ['cafe', 'coffee'],
+  ['咖啡', 'coffee'],
+  ['提神', 'coffee'],
+  ['深夜特調', 'coffee'],
+  ['party', 'party'],
+  ['disco', 'party'],
+  ['派對', 'party'],
+  ['開趴', 'party'],
+  ['bug', 'bug'],
+  ['debug', 'bug'],
+  ['除蟲', 'bug'],
+  ['抓蟲', 'bug'],
 ])
+
+export const isSpell = (s: SceneName): s is SpellName =>
+  s === 'potion' || s === 'find' || s === 'shape' || s === 'review' || s === 'story'
+
+export const isEasterScene = (s: SceneName): s is EasterScene =>
+  s === 'coffee' || s === 'party' || s === 'bug'
 
 /** The spell a skill casts. A plugin's skill may be named `plugin:skill`. */
 export const spellOf = (skill: string): SpellName | undefined =>
@@ -85,7 +148,7 @@ export const parseSceneArg = (raw: string): SceneName | undefined =>
 
 /** Cycle idle -> potion -> find -> shape -> review -> story -> idle. */
 export const nextScene = (current: SceneName): SceneName => {
-  if (current === 'idle') return 'potion'
+  if (!isSpell(current)) return 'potion'
   const idx = SPELL_ORDER.indexOf(current)
   return idx >= 0 ? (SPELL_ORDER[idx + 1] ?? 'idle') : 'idle'
 }

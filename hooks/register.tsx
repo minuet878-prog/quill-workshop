@@ -1,13 +1,19 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeResult } from 'claude-code'
 
-import type { EmoteName, MoodName, SceneName } from '../types'
+import type { EmoteName, MoodName, SceneName, SkyOverride } from '../types'
 import { BASE, LOOK, problems } from './look'
 import { ICONS, sceneSvg } from './scenes'
 import {
+  CAT_MAX_QUIPS,
   CAT_QUIPS,
+  EASTER_META,
+  FORTUNES,
+  isEasterScene,
+  isSpell,
   nextScene,
   OWL_QUIPS,
+  OWL_WIZARD_QUIPS,
   parseSceneArg,
   pickQuip,
   SCENE_LABEL,
@@ -19,14 +25,23 @@ import {
 const scene = atom({ plugin: 'quill-workshop', key: 'scene' } as const, 'idle' as SceneName)
 const mood = atom({ plugin: 'quill-workshop', key: 'mood' } as const, 'calm' as MoodName)
 const emote = atom({ plugin: 'quill-workshop', key: 'emote' } as const, 'none' as EmoteName)
+const sky = atom({ plugin: 'quill-workshop', key: 'sky' } as const, 'auto' as SkyOverride)
 const activity = atom({ plugin: 'quill-workshop', key: 'activity' } as const, '')
 const quip = atom({ plugin: 'quill-workshop', key: 'quip' } as const, '')
-const petCount = atom({ plugin: 'quill-workshop', key: 'petCount' } as const, 0)
+const catPets = atom({ plugin: 'quill-workshop', key: 'catPets' } as const, 0)
+const owlPets = atom({ plugin: 'quill-workshop', key: 'owlPets' } as const, 0)
+const combo = atom({ plugin: 'quill-workshop', key: 'combo' } as const, 0)
+const errStreak = atom({ plugin: 'quill-workshop', key: 'errStreak' } as const, 0)
+const fortuneIdx = atom({ plugin: 'quill-workshop', key: 'fortuneIdx' } as const, 0)
 const barOpen = atom({ plugin: 'quill-workshop', key: 'barOpen' } as const, false)
+
+const INTIMACY_THRESHOLD = 5
+const OVERDRIVE_THRESHOLD = 5
 
 const MOOD_LABEL: Record<MoodName, string> = {
   calm: '平靜',
   working: '施法運轉中',
+  overdrive: '魔力過載！',
   error: '咒語走火',
 }
 
@@ -39,13 +54,45 @@ const applyLook = async ($: EngineInterface): Promise<{ set: ThemeResult; refuse
   }
 }
 
-const interactWith = async ($: EngineInterface, target: 'cat' | 'owl'): Promise<string> => {
-  const n = await read($, petCount)
-  const line = pickQuip(target === 'cat' ? CAT_QUIPS : OWL_QUIPS, n)
-  await update($, petCount, v => v + 1)
-  await update($, emote, () => target)
+const petCatAction = async ($: EngineInterface): Promise<string> => {
+  const nextCount = (await read($, catPets)) + 1
+  await update($, catPets, () => nextCount)
+  const unlocked = nextCount >= INTIMACY_THRESHOLD
+  const line = unlocked
+    ? pickQuip(CAT_MAX_QUIPS, nextCount - INTIMACY_THRESHOLD)
+    : pickQuip(CAT_QUIPS, nextCount - 1)
+  await update($, emote, () => (unlocked ? 'cat_max' : 'cat'))
   await update($, quip, () => line)
   return line
+}
+
+const pokeOwlAction = async ($: EngineInterface): Promise<string> => {
+  const nextCount = (await read($, owlPets)) + 1
+  await update($, owlPets, () => nextCount)
+  const unlocked = nextCount >= INTIMACY_THRESHOLD
+  const line = unlocked
+    ? pickQuip(OWL_WIZARD_QUIPS, nextCount - INTIMACY_THRESHOLD)
+    : pickQuip(OWL_QUIPS, nextCount - 1)
+  await update($, emote, () => (unlocked ? 'owl_wizard' : 'owl'))
+  await update($, quip, () => line)
+  return line
+}
+
+const drawFortuneAction = async ($: EngineInterface): Promise<string> => {
+  const idx = await read($, fortuneIdx)
+  const seed = idx + new Date().getDate() + new Date().getHours()
+  const fortune = pickQuip(FORTUNES, seed)
+  await update($, fortuneIdx, v => v + 1)
+  await update($, scene, () => 'find')
+  await update($, mood, () => 'calm')
+  await update($, emote, () => 'none')
+  await update($, quip, () => fortune)
+  return fortune
+}
+
+const isLateNightHour = (): boolean => {
+  const h = new Date().getHours()
+  return h >= 0 && h < 5
 }
 
 export const register: Register = on => {
@@ -62,12 +109,18 @@ export const register: Register = on => {
 
     await $.command.register({
       name: 'workshop',
-      description: '控制奎爾的工坊（/workshop 魔藥|探痛|顯形|回溯|吟遊|摸貓|逗鳥|收工|bar）',
+      description: '控制奎爾的工坊（場景、摸貓、逗鳥、占卜、血月、coffee、party、bug、bar）',
     })
     const { refused } = await applyLook($)
 
     if (refused !== undefined) {
       $.ui.log(refused)
+    }
+
+    // Late-night overtime Easter egg (00:00 - 04:59): switch window sky to Blood Moon!
+    if ((await read($, sky)) === 'auto' && isLateNightHour()) {
+      await update($, sky, () => 'bloodmoon')
+      await update($, quip, () => '🩸 血月升起了——凌晨還在寫程式？奎爾提醒你該去睡覺了。')
     }
 
     return next(e)
@@ -88,13 +141,30 @@ export const register: Register = on => {
     }
 
     if (lower === 'cat' || arg === '摸貓' || arg === '黑貓' || arg === '貓') {
-      const line = await interactWith($, 'cat')
+      const line = await petCatAction($)
       return { text: `♥ ${line}` }
     }
 
     if (lower === 'owl' || arg === '逗鳥' || arg === '貓頭鷹' || arg === '餵鳥' || arg === '鳥') {
-      const line = await interactWith($, 'owl')
+      const line = await pokeOwlAction($)
       return { text: `♪ ${line}` }
+    }
+
+    if (lower === 'fortune' || arg === '占卜' || arg === '抽籤' || arg === '運勢') {
+      const fortune = await drawFortuneAction($)
+      return { text: fortune }
+    }
+
+    if (lower === 'bloodmoon' || lower === 'moon' || arg === '血月' || arg === '深夜') {
+      const curSky = await read($, sky)
+      const nextSky: SkyOverride = curSky === 'bloodmoon' ? 'normal' : 'bloodmoon'
+      await update($, sky, () => nextSky)
+      const msg =
+        nextSky === 'bloodmoon'
+          ? '🩸 窗外升起神秘的深夜血月，遠方高塔亮起了加班燈火。'
+          : '🌙 窗外恢復平靜的紫金新月夜空。'
+      await update($, quip, () => msg)
+      return { text: msg }
     }
 
     if (lower === 'next' || arg === '下一個' || arg === '換場景') {
@@ -115,16 +185,19 @@ export const register: Register = on => {
         await update($, mood, () => 'calm')
         await update($, emote, () => 'none')
         await update($, activity, () => '')
-        await update($, quip, () => '')
+        const easterMsg = isEasterScene(target) ? EASTER_META[target].purpose : ''
+        await update($, quip, () => easterMsg)
         return {
           text:
             target === 'idle'
               ? '收工！工坊已回到平常的模樣。'
-              : `奎爾舉起法杖，工坊已切換至「${SCENE_LABEL[target]}」。`,
+              : isEasterScene(target)
+                ? `✨ 觸發隱藏彩蛋「${SCENE_LABEL[target]}」：${easterMsg}`
+                : `奎爾舉起法杖，工坊已切換至「${SCENE_LABEL[target]}」。`,
         }
       }
       return {
-        text: `找不到指令「${arg}」。可用參數：魔藥 (potion)、探痛 (find)、顯形 (shape)、回溯 (review)、吟遊 (story)、摸貓 (cat)、逗鳥 (owl)、收工 (idle)、換場景 (next)、常駐列 (bar)。`,
+        text: `找不到指令「${arg}」。可用參數：魔藥 (potion)、探痛 (find)、顯形 (shape)、回溯 (review)、吟遊 (story)、摸貓 (cat)、逗鳥 (owl)、占卜 (fortune)、血月 (bloodmoon)、咖啡 (coffee)、派對 (party)、除蟲 (bug)、收工 (idle)、常駐列 (bar)。`,
       }
     }
 
@@ -133,15 +206,19 @@ export const register: Register = on => {
     const curScene = await read($, scene)
     const curMood = await read($, mood)
     const curAct = await read($, activity)
+    const curSky = await read($, sky)
+    const curCats = await read($, catPets)
+    const curOwls = await read($, owlPets)
 
     return {
       text: [
         set.isDrawn ? '主題：App 回報可以繪製' : `主題：沒有畫出來，原因：${set.reason}`,
         `音效與訊息樣式：${refused ?? '已接受'}`,
-        `目前場景：${curScene}（${SCENE_LABEL[curScene]}）`,
+        `目前場景：${curScene}（${SCENE_LABEL[curScene]}）${curSky === 'bloodmoon' ? ' · 🩸血月' : ''}`,
         `工坊狀態：${MOOD_LABEL[curMood]}${curAct ? `・${curAct}` : ''}`,
+        `小夥伴親密度：黑貓 ${curCats}/${INTIMACY_THRESHOLD} · 貓頭鷹 ${curOwls}/${INTIMACY_THRESHOLD}`,
         `App 要求繪製過：${draws || '沒有任何項目'}`,
-        '快速操作：/workshop 魔藥 | 探痛 | 顯形 | 回溯 | 吟遊 | 摸貓 | 逗鳥 | 收工 | bar',
+        '快速操作：/workshop 魔藥 | 探痛 | 顯形 | 回溯 | 吟遊 | 摸貓 | 逗鳥 | 占卜 | 血月 | coffee | party | bug | 收工 | bar',
       ].join('\n'),
     }
   })
@@ -155,15 +232,20 @@ export const register: Register = on => {
       await update($, mood, () => 'calm')
       await update($, emote, () => 'none')
       await update($, quip, () => '')
+      await update($, combo, () => 0)
+      await update($, errStreak, () => 0)
     }
 
     return next(e)
   })
 
-  // React to live tool execution so Quill's staff, runes, cat and messenger owl come alive.
+  // React to live tool execution: combos trigger Overdrive at >= 5, consecutive errors trigger double snark!
   on('tool.call', async ($, e, next) => {
     const label = toolActivity(e.tool)
-    await update($, mood, () => 'working').catch(() => {})
+    const nextCombo = (await read($, combo).catch(() => 0)) + 1
+    const nextMood: MoodName = nextCombo >= OVERDRIVE_THRESHOLD ? 'overdrive' : 'working'
+    await update($, combo, () => nextCombo).catch(() => {})
+    await update($, mood, () => nextMood).catch(() => {})
     await update($, activity, () => label).catch(() => {})
     await update($, emote, () => 'none').catch(() => {})
     await update($, quip, () => '').catch(() => {})
@@ -174,13 +256,28 @@ export const register: Register = on => {
         result !== null &&
         'isError' in result &&
         Boolean((result as { isError?: unknown }).isError)
-      await update($, mood, () => (isErr ? 'error' : 'calm')).catch(() => {})
-      if (!isErr) {
+      if (isErr) {
+        const errs = (await read($, errStreak).catch(() => 0)) + 1
+        await update($, errStreak, () => errs).catch(() => {})
+        await update($, combo, () => 0).catch(() => {})
+        await update($, mood, () => 'error').catch(() => {})
+        if (errs >= 2) {
+          await update($, quip, () => '💨 連續走火了！冷靜點，先看錯誤訊息，別再硬猜了。').catch(() => {})
+        }
+      } else {
+        await update($, errStreak, () => 0).catch(() => {})
+        await update($, mood, () => 'calm').catch(() => {})
         await update($, activity, () => '').catch(() => {})
       }
       return result
     } catch (err) {
+      const errs = (await read($, errStreak).catch(() => 0)) + 1
+      await update($, errStreak, () => errs).catch(() => {})
+      await update($, combo, () => 0).catch(() => {})
       await update($, mood, () => 'error').catch(() => {})
+      if (errs >= 2) {
+        await update($, quip, () => '💨 連續走火了！冷靜點，先看錯誤訊息，別再硬猜了。').catch(() => {})
+      }
       throw err
     }
   })
@@ -196,13 +293,14 @@ export const register: Register = on => {
     const curScene = await read($, scene)
     const curMood = await read($, mood)
     const curEmote = await read($, emote)
+    const bloodMoon = (await read($, sky)) === 'bloodmoon'
 
     const { Svg } = $.ui.resolve(e)
 
     return (
       <Svg
-        source={sceneSvg(curScene, curMood, curEmote)}
-        alt="夜裡的精細像素風魔法師工坊，奎爾、黑貓與拍翅的貓頭鷹在法器旁運轉魔法"
+        source={sceneSvg(curScene, curMood, curEmote, bloodMoon)}
+        alt="夜裡的精細像素風魔法師工坊，奎爾、黑貓與貓頭鷹在法器旁運轉魔法"
         isInteractive
       />
     )
@@ -215,32 +313,36 @@ export const register: Register = on => {
     const curEmote = await read($, emote)
     const curAct = await read($, activity)
     const curQuip = await read($, quip)
+    const curCombo = await read($, combo)
     const pinned = await read($, barOpen)
 
     if (e.props.hasSurvey) {
       return next(e)
     }
 
-    const workingNow = curMood === 'working' || Boolean(e.props.isWorking)
-    if (name === 'idle' && !pinned && curMood === 'calm' && curEmote === 'none' && !workingNow) {
+    const workingNow = curMood === 'working' || curMood === 'overdrive' || Boolean(e.props.isWorking)
+    if (name === 'idle' && !pinned && curMood === 'calm' && curEmote === 'none' && !curQuip && !workingNow) {
       return next(e)
     }
 
-    const title = name === 'idle' ? '奎爾的工坊' : SPELLS[name].title
-    const basePurpose = name === 'idle' ? '摸摸黑貓、逗逗貓頭鷹，或切換咒語場景' : SPELLS[name].purpose
+    const meta = isSpell(name) ? SPELLS[name] : isEasterScene(name) ? EASTER_META[name] : undefined
+    const title = meta ? meta.title : '奎爾的工坊'
+    const basePurpose = meta ? meta.purpose : '摸摸黑貓、逗逗貓頭鷹，或切換咒語場景'
     const statusText =
       curMood === 'error'
-        ? `⚠ 咒語走火了${curAct ? `（${curAct}）` : ''}`
-        : workingNow
-          ? `⚡ ${curAct || (name === 'idle' ? '施法運轉中' : SPELLS[name].working)}`
-          : curQuip || basePurpose
+        ? curQuip || `⚠ 咒語走火了${curAct ? `（${curAct}）` : ''}`
+        : curMood === 'overdrive'
+          ? `🔥 魔力過載 ×${curCombo}・${curAct || '全力施法中'}`
+          : workingNow
+            ? `⚡ ${curAct || (meta ? meta.working : '施法運轉中')}${curCombo > 1 ? ` ×${curCombo}` : ''}`
+            : curQuip || basePurpose
 
     const petCat = async () => {
-      await interactWith($, 'cat')
+      await petCatAction($)
     }
 
     const pokeOwl = async () => {
-      await interactWith($, 'owl')
+      await pokeOwlAction($)
     }
 
     const cycle = async () => {
@@ -257,17 +359,21 @@ export const register: Register = on => {
       await update($, emote, () => 'none' as const)
       await update($, activity, () => '')
       await update($, quip, () => '')
+      await update($, combo, () => 0)
+      await update($, errStreak, () => 0)
       await update($, barOpen, () => false)
     }
 
     const statusColor =
       curMood === 'error'
         ? '#e87a86'
-        : curEmote === 'cat'
-          ? '#f57de0'
-          : curEmote === 'owl'
-            ? '#9cf5dc'
-            : '#cfc2ea'
+        : curMood === 'overdrive'
+          ? '#9cf5dc'
+          : curEmote === 'cat' || curEmote === 'cat_max'
+            ? '#f57de0'
+            : curEmote === 'owl' || curEmote === 'owl_wizard'
+              ? '#9cf5dc'
+              : '#cfc2ea'
 
     if (e.surface === 'terminal') {
       const { Box, Button, Text } = $.ui.resolve(e)
@@ -307,21 +413,19 @@ export const register: Register = on => {
   on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
     const name = await read($, scene)
     const curAct = await read($, activity)
+    const curCombo = await read($, combo)
 
     if (e.surface !== 'terminal') {
       return next(e)
     }
 
-    if (name === 'idle' && !curAct) {
+    const meta = isSpell(name) ? SPELLS[name] : isEasterScene(name) ? EASTER_META[name] : undefined
+    if (!meta && !curAct) {
       return next(e)
     }
 
-    const word =
-      name === 'idle'
-        ? curAct
-        : curAct
-          ? `${SPELLS[name].working}・${curAct}`
-          : SPELLS[name].working
+    const base = !meta ? curAct : curAct ? `${meta.working}・${curAct}` : meta.working
+    const word = curCombo >= OVERDRIVE_THRESHOLD ? `🔥${base} ×${curCombo}` : base
 
     return next({ ...e, props: { ...e.props, word } })
   })

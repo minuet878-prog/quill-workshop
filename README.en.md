@@ -52,10 +52,15 @@ In Claude Desktop, open **+** next to the input box → **Plugins**, then add an
 
 Use the `/workshop` slash command anytime:
 
-- `/workshop`: re-apply the theme and display drawing diagnostics and current workshop state.
+- `/workshop`: re-apply the theme and display drawing diagnostics, familiar intimacy, and workshop state.
 - `/workshop potion` (or `find`, `shape`, `review`, `story`, `idle`; Traditional Chinese names also work): switch scenes manually.
-- `/workshop cat` (`摸貓`) and `/workshop owl` (`逗鳥`): pet the bookcase black cat or poke the barn owl for animated emotes (floating hearts / wing-flapping scroll delivery + musical notes) and rotating Quill quips.
+- `/workshop cat` (`摸貓`) and `/workshop owl` (`逗鳥`): pet the bookcase black cat or poke the barn owl—reaching **5 interactions** unlocks blushing heart-rain mode for the cat and a tiny purple wizard hat for the owl.
+- `/workshop fortune` (`占卜`): light up the crystal ball to draw a daily Quill developer fortune.
+- `/workshop bloodmoon` (`血月`): toggle the crimson Blood Moon sky (also triggers automatically when starting a session between 00:00 and 04:59 local time).
+- Secret scenes: `/workshop coffee` (giant steaming midnight mug), `/workshop party` (disco crystal ball & rainbow aurora), `/workshop bug` (glowing emerald pixel beetle in a specimen jar).
 - `/workshop bar`: toggle the persistent workshop bar above the prompt with one-click buttons for petting the cat, poking the owl, and cycling scenes.
+
+> Hidden micro-interactions: hover over the bookcase **skull**, **glowing mushroom terrarium**, **arched night window**, or **wall alchemy scroll** for secret reactions—and trigger 5 consecutive tool calls to activate the dual-ring **Overdrive** surge!
 
 ## Notes
 
