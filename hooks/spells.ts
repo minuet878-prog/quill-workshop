@@ -21,6 +21,23 @@ export const SCENE_LABEL: Record<SceneName, string> = {
   story: '吟遊詩',
 }
 
+export const CAT_QUIPS: readonly string[] = [
+  '黑貓呼嚕呼嚕地翻肚了，比你的點子還讓人安心。',
+  '別只顧著摸貓，大釜裡的點子快熬乾了。',
+  '黑貓瞇起眼睛，決定暫時原諒你上次跳過驗證。',
+  '呼嚕聲＋1，工坊魔力穩定度稍微上升了一點。',
+]
+
+export const OWL_QUIPS: readonly string[] = [
+  '貓頭鷹拍著翅膀叼來一卷羊皮紙，看起來比目前的規格清楚多了。',
+  '咕咕！貓頭鷹歪頭盯著你，像在問這週的痛點找好了沒。',
+  '貓頭鷹抖了抖羽毛，掉出一張寫著「先驗證再寫程式」的紙條。',
+  '牠繞工坊飛了一圈，回報說中間的對話區還很乾淨。',
+]
+
+export const pickQuip = (list: readonly string[], count: number): string =>
+  list[count % list.length] ?? list[0] ?? ''
+
 const BY_SKILL = new Map<string, SpellName>([
   ['idea-potion', 'potion'],
   ['find-ideas', 'find'],

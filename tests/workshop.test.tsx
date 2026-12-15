@@ -154,3 +154,30 @@ test('tool.call animates the workshop while working and flags errors', async ($,
 
   await backdrop.unmount()
 })
+
+test('petting the black cat and poking the owl trigger animated emotes and quips', async $ => {
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+
+  const rCat = await $.command.run({
+    command: 'workshop',
+    args: '摸貓',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
+  expect(rCat.text).toMatch(/黑貓/)
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'cat'))
+
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await band.press({ key: 'poke-owl' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'owl'))
+  expect(await band.find({ type: 'Text', text: /貓頭鷹|牠繞工坊/ })).toBeDefined()
+
+  await band.press({ key: 'pet-cat' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(sceneSvg('idle', 'calm', 'cat'))
+
+  await band.press({ key: 'close' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+
+  await band.unmount()
+  await backdrop.unmount()
+})

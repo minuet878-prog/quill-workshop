@@ -53,8 +53,9 @@ In Claude Desktop, open **+** next to the input box → **Plugins**, then add an
 Use the `/workshop` slash command anytime:
 
 - `/workshop`: re-apply the theme and display drawing diagnostics and current workshop state.
-- `/workshop potion` (or `find`, `shape`, `review`, `story`, `idle`; Traditional Chinese names like `魔藥`, `探痛`, `顯形`, `回溯`, `吟遊`, `收工` also work): switch scenes manually.
-- `/workshop bar`: toggle the persistent workshop bar above the prompt so you can cycle scenes with one click even while idle.
+- `/workshop potion` (or `find`, `shape`, `review`, `story`, `idle`; Traditional Chinese names also work): switch scenes manually.
+- `/workshop cat` (`摸貓`) and `/workshop owl` (`逗鳥`): pet the bookcase black cat or poke the barn owl for animated emotes (floating hearts / wing-flapping scroll delivery + musical notes) and rotating Quill quips.
+- `/workshop bar`: toggle the persistent workshop bar above the prompt with one-click buttons for petting the cat, poking the owl, and cycling scenes.
 
 ## Notes
 
