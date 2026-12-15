@@ -26,6 +26,12 @@
 
 這個 repo 包含兩個 mod：**quill-workshop** 是工坊的畫面，**[dream-loop](dream-loop/README.md)** 負責過場，把 product-loop 的流程演成一場夢。安裝 quill-workshop 時，dream-loop 會自動一起安裝。
 
+<p align="center">
+  <img src="assets/dream.png" alt="過場的四個畫面：眼皮在工坊裡闔上、黑白的位元世界、睜開眼睛、天亮" width="900">
+  <br>
+  <sub>左上：在工坊裡闔眼 · 右上：位元世界 · 左下：睜開眼睛 · 右下：天亮了</sub>
+</p>
+
 和 product-loop 一起使用時，過場會自動套用，不需要設定：
 
 1. 使用 product-loop 的 skill 時，**工坊開門**；平常的對話維持 app 原本的樣子。

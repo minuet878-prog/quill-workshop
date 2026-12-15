@@ -2,6 +2,8 @@
 
 把 [product-loop](https://github.com/minuet878-prog/product-loop-skills) 的工作流程演成一場夢，搭配 [奎爾的工坊](https://github.com/minuet878-prog/quill-workshop) 使用。
 
+<p align="center"><img src="../assets/dream.png" alt="過場的四個畫面：闔眼、位元世界、睜眼、天亮" width="720"></p>
+
 1. 用 find-ideas、shape-idea 等 skill 時，奎爾的工坊開門。平常的 session 維持 app 原本的樣子。
 2. 在工坊裡輸入 `/grill-me`、`/grill-with-docs`、`/to-spec` 等開發用的 skill，或 shape-idea 收尾時同意進入開發，眼皮會慢慢變重、闔上。
 3. Claude 寫好簡報並開一個新的 session，新 session 進入黑白位元世界。畫面會自動切過去；游標在輸入框裡時 app 不讓它切，改按輸入框上方的「進入夢境」。

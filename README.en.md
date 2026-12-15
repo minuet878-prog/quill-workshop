@@ -28,6 +28,12 @@ When paired with [product-loop-skills](https://github.com/minuet878-prog/product
 
 This repo holds two mods: **quill-workshop** draws the workshop, and **[dream-loop](dream-loop/README.md)** plays the passages that stage the product loop as a dream. Installing quill-workshop installs dream-loop along with it.
 
+<p align="center">
+  <img src="assets/dream.png" alt="Four moments of the passages: eyelids closing over the workshop, the black-and-white bit world, eyes opening, and daybreak" width="900">
+  <br>
+  <sub>Top left: eyes closing in the workshop · Top right: the bit world · Bottom left: eyes opening · Bottom right: daybreak</sub>
+</p>
+
 Used with product-loop, the passages play by themselves, with nothing to set up:
 
 1. Using a product-loop skill **opens the workshop**; ordinary conversations keep the app's own look.
