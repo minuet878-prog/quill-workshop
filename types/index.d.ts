@@ -21,6 +21,8 @@ declare module 'claude-code' {
       errStreak: number
       fortuneIdx: number
       barOpen: boolean
+      drawing: string
+      knocks: number
     }
   }
 }

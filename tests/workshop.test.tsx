@@ -120,7 +120,15 @@ test('/workshop switches scenes manually and toggles the persistent bar', async 
   expect(bare((await backdrop.find({ type: 'Svg' }))?.props.source)).toBe(SCENES.potion)
 
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  await band.press({ key: 'next' })
+  for (const key of ['pet-cat', 'poke-owl', 'next']) {
+    expect(await band.find({ type: 'Button', key })).toBe(undefined)
+  }
+  await $.command.run({
+    command: 'workshop',
+    args: '換場景',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
   expect(bare((await backdrop.find({ type: 'Svg' }))?.props.source)).toBe(SCENES.find)
 
   await band.press({ key: 'close' })
@@ -186,12 +194,22 @@ test('petting the black cat and poking the owl trigger animated emotes and quips
     presentation: { isFullscreen: false, columns: 80 },
   })
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  await band.press({ key: 'poke-owl' })
+  await $.command.run({
+    command: 'workshop',
+    args: '逗鳥',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
   expect(bare((await backdrop.find({ type: 'Svg' }))?.props.source)).toBe(sceneSvg('idle', 'calm', 'owl'))
   expect(String((await backdrop.find({ type: 'Svg' }))?.props.source)).toMatch(/<text [^>]*>貓頭鷹/)
   expect(await band.find({ type: 'Text', text: /貓頭鷹拍著/ })).toBe(undefined)
 
-  await band.press({ key: 'pet-cat' })
+  await $.command.run({
+    command: 'workshop',
+    args: '摸貓',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
   expect(bare((await backdrop.find({ type: 'Svg' }))?.props.source)).toBe(sceneSvg('idle', 'calm', 'cat'))
 
   await band.press({ key: 'close' })
@@ -444,4 +462,59 @@ test('every line fits the bubble, with no mark left to open a row', () => {
   }
   expect(withBubble(SCENES.idle, '')).toBe(SCENES.idle)
   expect(withBubble(SCENES.idle, 'a < b & c')).toMatch(/a &lt; b &amp; c/)
+})
+
+test('where dream-loop is loaded, the band waits offstage until its phase is the workshop', async ($, on) => {
+  let phase = 'none'
+  on('state.get', { plugin: 'dream-loop', key: 'phase' }, () => ({ value: { value: phase, version: 1 } }))
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  await $.skill.prompt({ skill: 'shape-idea', text: 'body' })
+
+  for (const [now, isShown] of [['none', false], ['bit', false], ['workshop', true]] as const) {
+    phase = now
+    const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+    expect((await band.find({ type: 'Text', text: /顯形術/ })) !== undefined).toBe(isShown)
+    await band.unmount()
+  }
+})
+
+test('/workshop knocks while dream-loop keeps the door shut, and only then', async ($, on) => {
+  let phase: string | undefined = 'none'
+  let knocks = 0
+  on('state.get', { plugin: 'dream-loop', key: 'phase' }, () => ({ value: { value: phase, version: 1 } }))
+  on('state.set', { plugin: 'quill-workshop', key: 'knocks' }, (_, e, next) => {
+    knocks += 1
+    return next(e)
+  })
+  const call = {
+    command: 'workshop',
+    args: '魔藥',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  } as const
+
+  await $.command.run(call)
+  expect(knocks).toBe(1)
+
+  // Open already, or with no dream-loop at all, there is no door to knock on.
+  for (const now of ['workshop', undefined]) {
+    phase = now
+    await $.command.run(call)
+  }
+  expect(knocks).toBe(1)
+})
+
+test('back from a dream, the band gives way to the welcome', async ($, on) => {
+  let isBack = true
+  on('state.get', { plugin: 'dream-loop', key: 'phase' }, () => ({ value: { value: 'workshop', version: 1 } }))
+  on('state.get', { plugin: 'dream-loop', key: 'isBack' }, () => ({ value: { value: isBack, version: 1 } }))
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  await $.skill.prompt({ skill: 'shape-idea', text: 'body' })
+
+  for (const now of [true, false]) {
+    isBack = now
+    const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+    expect((await band.find({ type: 'Text', text: /顯形術/ })) !== undefined).toBe(!now)
+    await band.unmount()
+  }
 })

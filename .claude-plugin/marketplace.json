@@ -9,6 +9,11 @@
       "name": "quill-workshop",
       "source": "./",
       "description": "8-bit wizard workshop theme with spell-reactive scenes, familiars, and live tool animations."
+    },
+    {
+      "name": "dream-loop",
+      "source": "./dream-loop",
+      "description": "The passages between product-loop's workshop and the development session: closing eyes, a 1-bit world, and dawn. Installed along with quill-workshop."
     }
   ]
 }

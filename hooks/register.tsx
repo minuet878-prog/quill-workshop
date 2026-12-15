@@ -38,6 +38,10 @@ const beat = atom({ plugin: 'quill-workshop', key: 'beat' } as const, 0)
 const combo = atom({ plugin: 'quill-workshop', key: 'combo' } as const, 0)
 const errStreak = atom({ plugin: 'quill-workshop', key: 'errStreak' } as const, 0)
 const fortuneIdx = atom({ plugin: 'quill-workshop', key: 'fortuneIdx' } as const, 0)
+// The scene as it stood when the eyes began to close or open: dream-loop draws its eyelids over it.
+const drawing = atom({ plugin: 'quill-workshop', key: 'drawing' } as const, '')
+// Counts the times the workshop was asked for while shut: dream-loop hears each and opens the door.
+const knocks = atom({ plugin: 'quill-workshop', key: 'knocks' } as const, 0)
 const barOpen = atom({ plugin: 'quill-workshop', key: 'barOpen' } as const, false)
 
 const INTIMACY_THRESHOLD = 5
@@ -57,6 +61,20 @@ const applyLook = async ($: EngineInterface): Promise<{ set: ThemeResult; refuse
     // A build that takes no `sound` or `style` still gets the colors and scene.
     return { set: await $.theme.set(BASE), refused: String(error) }
   }
+}
+
+// The dream-loop mod, where it is loaded, says when the workshop is on. Alone, it always is.
+const isOffstage = async ($: EngineInterface): Promise<boolean> => {
+  const { value } = await $.state.get({ plugin: 'dream-loop', key: 'phase' })
+
+  return value !== undefined && value !== 'workshop'
+}
+
+// Back from a dream, dream-loop's band asks what comes next, so this one gives way to it.
+const isWelcoming = async ($: EngineInterface): Promise<boolean> => {
+  const { value } = await $.state.get({ plugin: 'dream-loop', key: 'isBack' })
+
+  return value === true
 }
 
 // A reaction plays once and settles; its words stay long enough to read.
@@ -175,6 +193,11 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'workshop' }, async ($, e) => {
+    // A person who asks for the workshop by name gets it, whichever of the two mods loaded first.
+    if (await isOffstage($)) {
+      await update($, knocks, n => n + 1)
+    }
+
     const arg = (e.args ?? '').trim()
     const lower = arg.toLowerCase()
 
@@ -183,7 +206,7 @@ export const register: Register = on => {
       await update($, barOpen, () => nextOpen)
       return {
         text: nextOpen
-          ? '已開啟工坊常駐列，現在可以隨時在輸入框上方摸貓、逗鳥或換場景。'
+          ? '已開啟工坊常駐列，輸入框上方會一直顯示目前場景與施法狀態。'
           : '已收起工坊常駐列（施展咒語或互動時仍會自動出現）。',
       }
     }
@@ -269,6 +292,22 @@ export const register: Register = on => {
         '快速操作：/workshop 魔藥 | 探痛 | 顯形 | 回溯 | 吟遊 | 摸貓 | 逗鳥 | 占卜 | 血月 | coffee | party | bug | 收工 | bar',
       ].join('\n'),
     }
+  })
+
+  on('state.set', { plugin: 'dream-loop', key: 'phase' }, async ($, e, next) => {
+    if (e.value === 'opening' || (e.value === 'closing' && e.previous === 'workshop')) {
+      const isBloodMoon = (await read($, sky)) === 'bloodmoon'
+      const svg = sceneSvg(await read($, scene), 'calm', 'none', isBloodMoon)
+      await update($, drawing, () => svg)
+    }
+
+    const written = await next(e)
+
+    if (e.value === 'workshop') {
+      await applyLook($)
+    }
+
+    return written
   })
 
   // Raised for a skill typed as `/name` and for one Claude starts by itself.
@@ -392,7 +431,7 @@ export const register: Register = on => {
     const curCombo = await read($, combo)
     const pinned = await read($, barOpen)
 
-    if (e.props.hasSurvey) {
+    if (e.props.hasSurvey || (await isOffstage($)) || (await isWelcoming($))) {
       return next(e)
     }
 
@@ -403,7 +442,7 @@ export const register: Register = on => {
 
     const meta = isSpell(name) ? SPELLS[name] : isEasterScene(name) ? EASTER_META[name] : undefined
     const title = meta ? meta.title : '奎爾的工坊'
-    const basePurpose = meta ? meta.purpose : '摸摸黑貓、逗逗貓頭鷹，或切換咒語場景'
+    const basePurpose = meta ? meta.purpose : '點點場景裡的黑貓、貓頭鷹或奎爾'
     const statusText =
       curMood === 'error'
         ? curQuip || `⚠ 咒語走火了${curAct ? `（${curAct}）` : ''}`
@@ -412,22 +451,6 @@ export const register: Register = on => {
           : workingNow
             ? `⚡ ${curAct || (meta ? meta.working : '施法運轉中')}${curCombo > 1 ? ` ×${curCombo}` : ''}`
             : curQuip || basePurpose
-
-    const petCat = async () => {
-      await petCatAction($)
-    }
-
-    const pokeOwl = async () => {
-      await pokeOwlAction($)
-    }
-
-    const cycle = async () => {
-      const target = nextScene(await read($, scene))
-      await update($, scene, () => target)
-      await update($, mood, () => 'calm')
-      await update($, emote, () => 'none')
-      await update($, quip, () => '')
-    }
 
     const close = async () => {
       await update($, scene, () => 'idle' as const)
@@ -460,9 +483,6 @@ export const register: Register = on => {
             ✦ {title}
           </Text>
           <Text color={statusColor}>{statusText}</Text>
-          <Button key="pet-cat" label="摸貓" onPress={petCat} />
-          <Button key="poke-owl" label="逗鳥" onPress={pokeOwl} />
-          <Button key="next" label="換場景" onPress={cycle} />
           <Button key="close" label="收工" onPress={close} />
         </Box>
       )
@@ -477,9 +497,6 @@ export const register: Register = on => {
           ✦ {title}
         </Text>
         <Text color={statusColor}>{statusText}</Text>
-        <Button key="pet-cat" label="摸貓" onPress={petCat} />
-        <Button key="poke-owl" label="逗鳥" onPress={pokeOwl} />
-        <Button key="next" label="換場景" onPress={cycle} />
         <Button key="close" label="收工" onPress={close} />
       </Box>
     )
@@ -491,7 +508,7 @@ export const register: Register = on => {
     const curAct = await read($, activity)
     const curCombo = await read($, combo)
 
-    if (e.surface !== 'terminal') {
+    if (e.surface !== 'terminal' || (await isOffstage($))) {
       return next(e)
     }
 

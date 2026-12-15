@@ -22,7 +22,18 @@ Violet stone · Amber candlelight · Black cat & owl familiars · Spell-reactive
 
 > UI labels and `/workshop` messages are written in Traditional Chinese, with English scene arguments (`potion`, `find`, `shape`, `review`, `story`, `idle`, `bar`) supported as well.
 
-When paired with [product-loop-skills](https://github.com/minuet878-prog/product-loop-skills), the workshop automatically transforms with each active spell. It also works completely standalone—switch scenes anytime with `/workshop` or watch Quill react live as Claude uses tools.
+When paired with [product-loop-skills](https://github.com/minuet878-prog/product-loop-skills), the workshop automatically transforms with each active spell. It also works standalone: run `/workshop` to open it and switch scenes, and watch Quill react live as Claude uses tools.
+
+## From idea to development
+
+With both plugins installed, the passages below play by themselves, with nothing to set up:
+
+1. Using a product-loop skill **opens the workshop**; ordinary conversations keep the app's own look.
+2. When the idea is ready to build, heavy eyelids **close**, and Claude hands a brief over to a new session.
+3. The new session is a black-and-white **bit world**, made for building.
+4. After `/retro`, or on pressing 醒來 (wake), **day breaks**. The workshop wakes too, ready to review the outcome or write up the story.
+
+Run `/dream preview` to watch the animation once. The full flow is described in [docs/product-loop-flow.md](docs/product-loop-flow.md) (Traditional Chinese).
 
 ## Features
 
@@ -58,6 +69,8 @@ This mod is distributed directly via its GitHub marketplace. Install it in one s
 
 Type `y` when prompted `Add marketplace?`, then choose your install scope (`user` applies it to every conversation).
 
+[dream-loop](dream-loop/README.md), which plays the passages, is installed along with it.
+
 ### Or directly from your shell
 
 ```bash
@@ -72,14 +85,14 @@ Click **+** next to the input box → **Plugins** → **Add marketplace**, enter
 
 ### `/workshop` commands & Easter eggs
 
-- `/workshop`: re-apply the theme and display drawing diagnostics, familiar intimacy, and workshop state.
+- `/workshop`: open the workshop, re-apply the theme and display drawing diagnostics, familiar intimacy, and workshop state.
 - `/workshop potion` (or `find`, `shape`, `review`, `story`, `idle`; Traditional Chinese names also work): switch scenes manually.
 - **Click the black cat, the owl or Quill** right in the scene (desktop, wherever the conversation or sidebar doesn't cover them) to get a reaction, with Quill's remarks in a pixel speech bubble above his hat.
 - `/workshop cat` (`摸貓`) and `/workshop owl` (`逗鳥`): pet the bookcase black cat or poke the barn owl—every **5th interaction** brings an Easter egg: blushing heart rain for the cat, a tiny purple wizard hat for the owl.
 - `/workshop fortune` (`占卜`): light up the crystal ball to draw a daily Quill developer fortune.
 - `/workshop bloodmoon` (`血月`): toggle the crimson Blood Moon sky (also triggers automatically when starting a session between 00:00 and 04:59 local time).
 - Secret scenes: `/workshop coffee` (giant steaming midnight mug), `/workshop party` (disco crystal ball & rainbow aurora), `/workshop bug` (glowing emerald pixel beetle in a specimen jar).
-- `/workshop bar`: toggle the persistent workshop bar above the prompt with one-click buttons for petting the cat, poking the owl, and cycling scenes.
+- `/workshop bar`: toggle the persistent workshop bar above the prompt, which shows the current scene and status.
 
 > Hidden micro-interactions: hover over the bookcase **skull**, **glowing mushroom terrarium**, **arched night window**, or **wall alchemy scroll** for secret reactions—and trigger 5 consecutive tool calls to activate the dual-ring **Overdrive** surge!
 

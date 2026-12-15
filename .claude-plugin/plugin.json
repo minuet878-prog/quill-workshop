@@ -2,7 +2,7 @@
   "name": "quill-workshop",
   "displayName": "Quill's Workshop",
   "description": "8-bit pixel-art dark theme mod for Claude Code: Quill's nocturnal wizard workshop with a black cat, owl, spell-reactive night skies, live tool animations, and 16-bit dialogue frames. Pairs with product-loop skills or works standalone.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "icon": "./.claude-plugin/icon.png",
   "author": {
     "name": "minuet878-prog"
@@ -22,5 +22,8 @@
   "documentationUrl": "https://github.com/minuet878-prog/quill-workshop#readme",
   "supportUrl": "https://github.com/minuet878-prog/quill-workshop/issues",
   "privacyPolicyUrl": "https://github.com/minuet878-prog/quill-workshop/blob/main/PRIVACY.md",
+  "dependencies": [
+    "dream-loop"
+  ],
   "types": "./types/index.d.ts"
 }
