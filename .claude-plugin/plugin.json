@@ -1,10 +1,26 @@
 {
   "name": "quill-workshop",
-  "version": "0.1.0",
-  "description": "奎爾的工坊：搭配 product-loop skills 的 8-bit 紫色與琥珀色魔法主題，場景會跟著咒語變化",
-  "author": { "name": "minuet878-prog" },
+  "displayName": "Quill's Workshop",
+  "description": "8-bit pixel-art dark theme mod for Claude Code: Quill's nocturnal wizard workshop with a black cat, owl, spell-reactive night skies, live tool animations, and 16-bit dialogue frames. Pairs with product-loop skills or works standalone.",
+  "version": "0.2.0",
+  "icon": "./.claude-plugin/icon.png",
+  "author": {
+    "name": "minuet878-prog"
+  },
   "homepage": "https://github.com/minuet878-prog/quill-workshop",
   "repository": "https://github.com/minuet878-prog/quill-workshop",
   "license": "MIT",
+  "keywords": [
+    "theme",
+    "pixel-art",
+    "8-bit",
+    "workshop",
+    "mod",
+    "dark-mode",
+    "zh-TW"
+  ],
+  "documentationUrl": "https://github.com/minuet878-prog/quill-workshop#readme",
+  "supportUrl": "https://github.com/minuet878-prog/quill-workshop/issues",
+  "privacyPolicyUrl": "https://github.com/minuet878-prog/quill-workshop/blob/main/PRIVACY.md",
   "types": "./types/index.d.ts"
 }

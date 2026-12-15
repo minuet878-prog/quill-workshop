@@ -1,5 +1,14 @@
 {
   "name": "quill-workshop",
-  "owner": { "name": "minuet878-prog" },
-  "plugins": [{ "name": "quill-workshop", "source": "./" }]
+  "description": "Quill's Workshop: an 8-bit pixel-art dark theme mod for Claude Code.",
+  "owner": {
+    "name": "minuet878-prog"
+  },
+  "plugins": [
+    {
+      "name": "quill-workshop",
+      "source": "./",
+      "description": "8-bit wizard workshop theme with spell-reactive scenes, familiars, and live tool animations."
+    }
+  ]
 }

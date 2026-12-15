@@ -1,0 +1,69 @@
+<div align="center">
+
+# Quill's Workshop (`quill-workshop`)
+
+**Turn Claude into an 8-bit nocturnal wizard's study, guided by Quill the product wizard**
+
+Violet stone · Amber candlelight · Black cat & owl familiars · Spell-reactive skies & live tool animations
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-0F6E56.svg)](LICENSE)
+[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-theme%20mod-7F77DD.svg)](#how-to-use)
+[![Scenes](https://img.shields.io/badge/scenes-6-E8A33A.svg)](#spells-and-scenes)
+
+[繁體中文](README.md) · **English**
+
+</div>
+
+<br>
+
+<p align="center">
+  <img src="assets/workshop.png" alt="An 8-bit nocturnal wizard workshop with an arched moonlit window, flickering sconce, bookcase with a black cat, owl perch, astrolabe, and Quill by his cauldron" width="900">
+</p>
+
+> UI labels and `/workshop` messages are written in Traditional Chinese, with English scene arguments (`potion`, `find`, `shape`, `review`, `story`, `idle`, `bar`) supported as well.
+
+When paired with [product-loop-skills](https://github.com/minuet878-prog/product-loop-skills), the workshop automatically transforms with each active spell. It also works completely standalone—switch scenes anytime with `/workshop` or watch Quill react live as Claude uses tools.
+
+## Features
+
+- **Clean center column for reading**: rich pixel art frames the left, right, and top timber beam (arched night window, brass wall sconce, tail-swishing black cat, quill-and-scroll side stool, perched owl, bobbing astrolabe, and alchemy blueprint scroll) while keeping the conversation area calm and readable.
+- **Full-room spell transitions**: switching among the 5 spells updates the right-side station, raises Quill's glowing staff in the spell's accent color, tints floating magic dust, and transforms the night sky outside the window (aurora, storm lightning, twilight constellations, silver full moon, or shooting star).
+- **Live tool reactivity**: works even without skills—whenever Claude runs a tool, a glowing rune ring lights up beneath Quill, particles speed up, the black cat perks up, and a short wizard activity label appears; if a tool fails, Quill's staff puffs dark smoke with a `!`.
+- **16-bit RPG message frames & chiptune audio**: stepped pixel-bevel chat bubbles paired with gentle 8-bit square-wave cues and hearth ambience.
+- **100% local & private**: makes zero network requests and reads or writes no user files (see [Privacy Policy](PRIVACY.md)).
+
+## Spells and scenes
+
+| Skill | Spell | Station beside Quill | Night sky outside |
+| :-- | :-- | :-- | :-- |
+| `idea-potion` | 魔藥工坊 (Potion Workshop) | Bubbling magenta cauldron | Violet-magenta aurora |
+| `find-ideas` | 探痛術 (Pain-Seeking) | Lightning crystal ball | Distant storm lightning |
+| `shape-idea` | 顯形術 (Shaping) | Wireframe-to-solid cube over magic circle | Golden dusk constellations |
+| `review-outcome` | 回溯鏡 (Mirror of Hindsight) | Ornate mirror with hourglass | Silver full moon & mist |
+| `project-story` | 吟遊詩 (Bard's Tale) | Illuminated spellbook with floating quill & notes | Shooting star |
+
+<p align="center">
+  <img src="assets/spells.png" alt="All five spell scenes showing Quill raising his glowing staff beside each animated station" width="900">
+</p>
+
+## How to use
+
+In Claude Desktop, open **+** next to the input box → **Plugins**, then add and enable **Quill's Workshop**.
+
+Use the `/workshop` slash command anytime:
+
+- `/workshop`: re-apply the theme and display drawing diagnostics and current workshop state.
+- `/workshop potion` (or `find`, `shape`, `review`, `story`, `idle`; Traditional Chinese names like `魔藥`, `探痛`, `顯形`, `回溯`, `吟遊`, `收工` also work): switch scenes manually.
+- `/workshop bar`: toggle the persistent workshop bar above the prompt so you can cycle scenes with one click even while idle.
+
+## Notes
+
+- Full pixel scenes, colors, and 16-bit message frames are designed for desktop surfaces; terminal sessions display the spell status row and animated wizard spinner words.
+- This is a nocturnal theme and enforces dark mode.
+- Audio cues and ambience play only when the speaker toggle in the conversation header is turned on.
+- If the theme does not appear immediately, run `/workshop` to re-apply it and inspect why.
+
+## License & Privacy
+
+- License: [MIT](LICENSE)
+- Privacy policy: [PRIVACY.md](PRIVACY.md)
