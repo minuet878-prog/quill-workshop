@@ -42,3 +42,7 @@ claude plugin install quill-workshop --marketplace minuet878-prog/quill-workshop
 - 這是夜間場景，會固定使用深色模式。
 - 音效要先按對話標題列的喇叭才會播放。
 - 畫面沒有變化時，輸入 `/workshop` 會重新套用主題，並說明主題有沒有畫出來。
+
+## 授權
+
+[MIT](LICENSE)
