@@ -1,0 +1,98 @@
+import { expect, test } from 'claude-code/testing'
+
+import { problems } from '../hooks/look'
+import { SCENES } from '../hooks/scenes'
+
+const BACKDROP = {
+  plugin: 'quill-workshop',
+  component: 'Backdrop',
+  requestId: 'backdrop',
+  props: { scene: 'workshop', plugin: 'quill-workshop', glass: false },
+} as const
+
+const BAND = {
+  plugin: 'quill-workshop',
+  component: 'AbovePrompt',
+  requestId: 'band',
+  props: {
+    hasSurvey: false,
+    isCollapsed: false,
+    isWorking: false,
+    maxRows: 10,
+    bodyColumns: 80,
+    scroll: { offset: 0, bodyRows: 10 },
+    view: {},
+  },
+} as const
+
+const CASES = [
+  ['product-loop:idea-potion', 'potion', '魔藥工坊'],
+  ['find-ideas:find-ideas', 'find', '探痛術'],
+  ['shape-idea', 'shape', '顯形術'],
+  ['review-outcome', 'review', '回溯鏡'],
+  ['project-story', 'story', '吟遊詩'],
+] as const
+
+test('the desktop paints the colors', () => {
+  expect(problems.filter(line => line.startsWith("Desktop won't paint")).length).toBe(0)
+})
+
+test('the theme is set when a session starts', async ($, on) => {
+  let label: string | undefined
+  on('theme.set', (_, e) => {
+    label = e.colors?.label
+
+    return { value: { isDrawn: true, requestId: 'theme' } }
+  })
+  on('command.register', () => ({ value: { command: 'workshop' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  expect(label).toBe('奎爾的工坊')
+})
+
+for (const [skill, name, title] of CASES) {
+  test(`${skill} changes the scene and the band`, async ($, on) => {
+    on('skill.prompt', (_, e) => ({ text: e.text }))
+    await $.skill.prompt({ skill, text: 'body' })
+
+    const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+    expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES[name])
+    await backdrop.unmount()
+
+    for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
+      const band = await $.ui.mount({ ...BAND, surface })
+      expect(await band.find({ type: 'Text', text: new RegExp(title) })).toBeDefined()
+      await band.unmount()
+    }
+  })
+}
+
+test('another skill leaves the workshop idle, and closing returns to it', async ($, on) => {
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  const backdrop = await $.ui.mount({ ...BACKDROP, surface: 'desktop' })
+
+  await $.skill.prompt({ skill: 'commit', text: 'body' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+
+  await $.skill.prompt({ skill: 'idea-potion', text: 'body' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.potion)
+
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await band.press({ key: 'close' })
+  expect((await backdrop.find({ type: 'Svg' }))?.props.source).toBe(SCENES.idle)
+  await band.unmount()
+  await backdrop.unmount()
+})
+
+test('/workshop says why a theme is not drawn', async ($, on) => {
+  on('theme.set', () => ({ value: { isDrawn: false, reason: 'no client' } }))
+
+  const { text } = await $.command.run({
+    command: 'workshop',
+    args: '',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 80 },
+  })
+  expect(text).toMatch(/沒有畫出來，原因：no client/)
+})

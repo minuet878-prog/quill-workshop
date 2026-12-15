@@ -1,0 +1,5 @@
+{
+  "name": "quill-workshop",
+  "owner": { "name": "minuet878-prog" },
+  "plugins": [{ "name": "quill-workshop", "source": "./" }]
+}

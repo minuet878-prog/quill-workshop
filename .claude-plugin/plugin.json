@@ -1,0 +1,9 @@
+{
+  "name": "quill-workshop",
+  "version": "0.1.0",
+  "description": "奎爾的工坊：搭配 product-loop skills 的 8-bit 紫色與琥珀色魔法主題，場景會跟著咒語變化",
+  "author": { "name": "minuet878-prog" },
+  "homepage": "https://github.com/minuet878-prog/quill-workshop",
+  "repository": "https://github.com/minuet878-prog/quill-workshop",
+  "types": "./types/index.d.ts"
+}
