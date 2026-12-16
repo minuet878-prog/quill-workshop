@@ -40,11 +40,29 @@ flowchart TD
 1. **工坊開門**：使用五個 product-loop skill 的任何一個，工坊就打開，場景換成那個 skill 的咒語。
 2. **入睡**：有兩個入口。
    - 在工坊裡輸入 `/grill-me`、`/grill-with-docs`、`/to-spec`、`/to-tickets`、`/wayfinder`、`/implement` 或 `/implement-spec`。
-   - shape-idea 收尾時同意進入開發，Claude 會呼叫 `fall_asleep`。shape-idea 步驟三的 `grilling` 還在塑形，不會觸發。
-3. **交接**：Claude 把點子的摘要寫成簡報，開一個新的 session。簡報第一行是 `[dream-loop from=…]`，新 session 靠它認出自己是夢境。
+   - shape-idea 收尾時同意進入開發，Claude 會呼叫 `fall_asleep`。單獨使用 `grilling` 不會觸發。
+3. **交接**：Claude 把點子的摘要、「留給夢境的問題」和要先做的實驗寫成簡報，開一個新的 session。簡報第一行是 `[dream-loop from=…]`，新 session 靠它認出自己是夢境。
 4. **位元世界**：開發在新 session 進行，畫面會自動切過去。游標在輸入框裡時 app 不允許切換，改按「進入夢境」。
 5. **醒來**：`/retro` 做完或按「醒來」，開發的 session 天亮，原本的工坊也在幾秒內醒來。按「回工坊」就直接切回去（macOS；其他系統會改貼連結）。
 6. **回到工坊**：輸入框上方出現「回溯鏡：看成果」（review-outcome）與「吟遊詩：寫故事」（project-story），接上迴圈的後半段。
+
+## 工坊和夢境的分工
+
+dream-loop 會在 shape-idea 後面附上這份分工。只裝 product-loop 時沒有夢境可以交接，shape-idea 照原本的步驟進行。
+
+| | 工坊（shape-idea） | 夢境（開發 session） |
+| :-- | :-- | :-- |
+| 問什麼 | 給誰用、解決什麼、要看到什麼、不能接受什麼、風險、範圍、成功標準 | 技術選擇、資料怎麼存、規則細項、例外狀況、怎麼測試 |
+| 做什麼 | 只寫摘要和紀錄，不寫程式也不做原型 | 先做實驗，再 grill、寫規格，確認後才實作 |
+
+工坊裡想到的實作問題會記進 `docs/shape-idea.md` 的「留給夢境的問題」，交接時整份帶過去。
+
+### 搭配 UI skill（選用）
+
+點子有畫面、又裝了 [ui-feel-skills](https://github.com/minuet878-prog/ui-feel-skills) 時才會用到：
+
+- **工坊**：找參照物時用 `ui-feel` 查收藏或開挑選頁，選好的喜好寫進摘要。
+- **夢境**：感覺說不清楚用 `ui-feel`，改到多頁前用 `ui-tryout`，增改畫面文字用 `ui-trim`。
 
 ## 需要的環境
 
@@ -62,6 +80,8 @@ flowchart TD
 | :-- | :-- | :-- |
 | 五個 skill 的名稱 | product-loop `skills/*/SKILL.md` | `hooks/spells.ts`、`dream-loop/hooks/script.ts` 的 `PRODUCT_LOOP` |
 | 點子摘要的位置 `docs/shape-idea.md` | product-loop `shape-idea` | `dream-loop/hooks/script.ts` 的 `handoff` |
+| shape-idea 的步驟編號與內容 | product-loop `shape-idea` | `dream-loop/hooks/script.ts` 的 `SHAPE_NOTE` |
+| UI skill 的名稱，以及 `ui-feel` 的「挑風格」 | ui-feel-skills | `dream-loop/hooks/script.ts` 的 `SHAPE_NOTE`、`handoff` |
 | 開發 skill 的名稱 | Matt Pocock 的 skills | `dream-loop/hooks/script.ts` 的 `DEVELOPMENT`、`OPENERS` |
 
 兩個 mod 之間只靠 plugin 狀態溝通，所以哪一個先載入都可以：

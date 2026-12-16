@@ -118,7 +118,11 @@ test('a development skill in the workshop closes the eyes and hands over', async
   const shaped = await $.skill.prompt({ skill: 'product-loop:shape-idea', text: 'body' })
   expect(shaped.text).toMatch(/fall_asleep/)
 
-  // shape-idea grills halfway, and stays in the workshop.
+  // How to build it is asked in the dream, so shape-idea only notes those questions down.
+  expect(shaped.text).toMatch(/留給夢境的問題/)
+  expect(shaped.text).toMatch(/ui-feel/)
+
+  // Grilling by itself leaves the workshop as it is.
   expect((await $.skill.prompt({ skill: 'mattpocock-skills:grilling', text: 'ask' })).text).toBe('ask')
 
   const { text } = await $.skill.prompt({
@@ -128,6 +132,8 @@ test('a development skill in the workshop closes the eyes and hands over', async
   expect(text).toMatch(/\[dream-loop from=local_home\]/)
   expect(text).toMatch(/記帳 App/)
   expect(text).toMatch(/不要呼叫 `mcp__ccd_window__open_session_in`/)
+  expect(text).toMatch(/留給夢境的問題/)
+  expect(text).toMatch(/ui-tryout.*ui-trim/)
   expect(scenes.at(-1)).toBe('closing')
   await clock.advance(CLOSE_MS + 10)
   expect(scenes.at(-1)).toBe('asleep')
