@@ -112,6 +112,20 @@ test('a plain session is left alone', async ($, on) => {
   expect(scenes.length).toBe(0)
 })
 
+test('find-ideas leads to shape-idea and leaves code to the dream', async ($, on) => {
+  stage(on)
+  await $.session.start(START)
+  const { text } = await $.skill.prompt({ skill: 'product-loop:find-ideas', text: 'body' })
+  expect(text).toMatch(/^body\n/)
+  expect(text).toMatch(/開工.*shape-idea/)
+  expect(text).toMatch(/留給夢境當第一件事/)
+  // Only shape-idea closes the eyes.
+  expect(text).not.toMatch(/fall_asleep/)
+
+  const other = await $.skill.prompt({ skill: 'product-loop:idea-potion', text: 'body' })
+  expect(other.text).toBe('body')
+})
+
 test('a development skill in the workshop closes the eyes and hands over', async ($, on) => {
   const { clock, scenes } = stage(on)
   await $.session.start(START)

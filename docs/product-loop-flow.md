@@ -57,6 +57,8 @@ dream-loop 會在 shape-idea 後面附上這份分工。只裝 product-loop 時�
 
 工坊裡想到的實作問題會記進 `docs/shape-idea.md` 的「留給夢境的問題」，交接時整份帶過去。
 
+find-ideas 也會附上一段規則：在那裡說「開工」「做」，代表選定點子並接到 shape-idea，不會直接寫程式。要寫程式才能做的驗證寫進點子簡報，留給夢境先做。
+
 ### 搭配 UI skill（選用）
 
 點子有畫面、又裝了 [ui-feel-skills](https://github.com/minuet878-prog/ui-feel-skills) 時才會用到：
@@ -80,6 +82,7 @@ dream-loop 會在 shape-idea 後面附上這份分工。只裝 product-loop 時�
 | :-- | :-- | :-- |
 | 五個 skill 的名稱 | product-loop `skills/*/SKILL.md` | `hooks/spells.ts`、`dream-loop/hooks/script.ts` 的 `PRODUCT_LOOP` |
 | 點子摘要的位置 `docs/shape-idea.md` | product-loop `shape-idea` | `dream-loop/hooks/script.ts` 的 `handoff` |
+| find-ideas 的步驟編號與內容 | product-loop `find-ideas` | `dream-loop/hooks/script.ts` 的 `FIND_NOTE` |
 | shape-idea 的步驟編號與內容 | product-loop `shape-idea` | `dream-loop/hooks/script.ts` 的 `SHAPE_NOTE` |
 | UI skill 的名稱，以及 `ui-feel` 的「挑風格」 | ui-feel-skills | `dream-loop/hooks/script.ts` 的 `SHAPE_NOTE`、`handoff` |
 | 開發 skill 的名稱 | Matt Pocock 的 skills | `dream-loop/hooks/script.ts` 的 `DEVELOPMENT`、`OPENERS` |

@@ -18,7 +18,6 @@ const DEVELOPMENT = new Set([
 
 export const isProductLoop = (skill: string): boolean => PRODUCT_LOOP.has(bare(skill))
 export const isDevelopment = (skill: string): boolean => DEVELOPMENT.has(bare(skill))
-export const isShapeIdea = (skill: string): boolean => bare(skill) === 'shape-idea'
 export const isRetro = (skill: string): boolean => bare(skill) === 'retro'
 export const isGrilling = (skill: string): boolean => bare(skill) === 'grilling'
 
@@ -80,7 +79,7 @@ export const handoff = (skill: string, home: string, said: string): string => {
 }
 
 /** Added to shape-idea, so that agreeing to go on begins the dream. */
-export const SHAPE_NOTE = [
+const SHAPE_NOTE = [
   '',
   '## 夢境迴圈',
   '',
@@ -98,6 +97,24 @@ export const SHAPE_NOTE = [
   '',
   '步驟六定案並整理好摘要後，用一題問使用者要不要入夢。使用者同意進入開發（grill、spec、實作）時，立刻呼叫 `mcp__dream-loop__fall_asleep`，照它回覆的步驟交接到新的 session，不要先在這裡問第一題。還沒同意時不要呼叫。',
 ].join('\n')
+
+/** Added to find-ideas, so that asking to build leads to shape-idea and never to code. */
+const FIND_NOTE = [
+  '',
+  '## 夢境迴圈',
+  '',
+  '這個 session 是工坊，只找點子和選點子。下面的規則優先於前面各步驟的寫法：',
+  '',
+  '- **順序固定：** find-ideas → shape-idea → 入夢，到新的 session 先 grill、再寫 spec，使用者確認後才實作。',
+  '- **使用者說「開工」「做」「做測試版」，或直接指定一個做法時：** 意思是選定這個點子，不是要你在這裡寫程式。把點子簡報和點子清單存好，再用 Skill 工具執行 `shape-idea`，把簡報路徑交給它。還沒做完的步驟，用一句話說明跳過的風險就好。',
+  '- **在這裡不寫程式、不做 skill、不做原型，也不提議這些事。** 只讀資料的小工具、測試面板、可行性實驗都算寫程式。可以查文件、讀現有資料來判斷做不做得到。',
+  '- **步驟五、六的驗證分兩種：** 不用寫程式的（問人、人工代打、用現成工具拼湊）可以在 shape-idea 之前做。要寫程式才能驗證的，不要在這裡做，也不要擋住 shape-idea；把要驗證什麼、成功和失敗的判準寫進點子簡報，留給夢境當第一件事。',
+].join('\n')
+
+const NOTES: Record<string, string> = { 'find-ideas': FIND_NOTE, 'shape-idea': SHAPE_NOTE }
+
+/** What the workshop adds to a product-loop skill's own text, if anything. */
+export const workshopNote = (skill: string): string | undefined => NOTES[bare(skill)]
 
 export const reviewPrompt = (kind: 'review' | 'story', partner: Partner | undefined): string => {
   const work =

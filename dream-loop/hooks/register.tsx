@@ -12,14 +12,13 @@ import {
   isGrilling,
   isProductLoop,
   isRetro,
-  isShapeIdea,
   markFor,
   retroNote,
   reviewPrompt,
   sessionUrl,
-  SHAPE_NOTE,
   startedIn,
   sleeperOf,
+  workshopNote,
 } from './script'
 
 const phaseAtom = atom({ plugin: 'dream-loop', key: 'phase' } as const, 'none' as Phase)
@@ -383,7 +382,9 @@ export const register: Register = on => {
       }
     }
 
-    return next(isShapeIdea(e.skill) ? { ...e, text: `${e.text}\n${SHAPE_NOTE}` } : e)
+    const note = workshopNote(e.skill)
+
+    return next(note === undefined ? e : { ...e, text: `${e.text}\n${note}` })
   })
 
   on('tool.run', { tool: 'mcp__dream-loop__fall_asleep' }, async $ => {
